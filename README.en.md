@@ -1,0 +1,125 @@
+<p align="center"><img src="docs/img/portada-en.gif" alt="Kaxbe Gen: one Claude draws on a board with a pencil while another films it" width="100%"></p>
+
+<p align="center"><a href="README.md">Español</a> · <b>English</b></p>
+
+---
+
+**kaxbe-gen** is a skill for Claude. Give it an idea or a manual and it delivers a finished video: script, character, voice, animation, subtitles and music.
+
+You don't need to edit or install video software. You write in the chat and the skill asks for whatever is missing. Its guides are written in Spanish.
+
+## What you can make
+
+| You want | Write something like |
+|---|---|
+| **Absurd bursts** | "Give me five absurd bursts with the same character." |
+| **A story in parts, with A or B** | "Make a horror story in parts where people choose A or B." |
+| **A story on a topic** | "Tell me in one minute what would happen if the Moon disappeared." |
+| **Videos about a system** | "Here is the sales system manual; propose the videos." |
+
+## Start from scratch
+
+### 1. Download the skill
+
+Open [`kaxbe-gen.skill`](kaxbe-gen.skill) in this repository and use the download button.
+
+### 2. Upload it to Claude
+
+1. In [claude.ai](https://claude.ai), go to **Settings > Capabilities** and turn on **Code execution and file creation**.
+2. In the sidebar, open **Plugins** and choose **Add > Upload plugin**.
+3. Upload `kaxbe-gen.skill`. If only `.zip` is accepted, change the extension to `.zip`: it is the same file.
+
+If your sidebar says **Customize**, go to **Customize > Skills > + > Create skill > Upload a skill**.
+
+<details>
+<summary>If you use Claude Code on your computer</summary>
+
+```bash
+git clone https://github.com/BezaGZ/kaxbe-gen.git
+mkdir -p ~/.claude/skills
+cp -r kaxbe-gen/kaxbe-gen ~/.claude/skills/
+```
+
+You need [Python](https://www.python.org/downloads/), [Node.js](https://nodejs.org) and [FFmpeg](https://ffmpeg.org/download.html). On a Mac with Homebrew: `brew install python node ffmpeg`.
+
+</details>
+
+### 3. Ask for your first video
+
+Open a new chat and write:
+
+> Use kaxbe-gen. Make a story in parts about a street lamp that is afraid of the dark.
+
+### 4. Answer its questions
+
+They come together in one message, and "you decide" is a valid answer:
+
+- Vertical for social media, horizontal for desktop, or both?
+- How long should it be? It can be as long as the story needs.
+- Do you have a folder with examples, characters or logos?
+- One more, depending on the video: whether you have a character, or who the tutorial is for.
+
+### 5. Approve the script
+
+It shows you the script and the character before animating. This is the best time to change something, because fixing a sentence takes seconds.
+
+### 6. Get the video and continue the story
+
+You receive the video and its subtitles. Publish it, wait for the votes and come back with:
+
+> A won, make part 2.
+
+The skill reads its folder again and continues with the same character and the same facts. In claude.ai, if you open a new chat, first upload the story `.zip` it gave you; in Claude Code the folder stays on your computer.
+
+## Google's Puck voice
+
+The skill uses **Puck**. There are two ways to get it:
+
+- **Automatic, in Claude Code:** create a key at [aistudio.google.com](https://aistudio.google.com) and save it on your computer as the environment variable `GEMINI_API_KEY`. **Never paste the key in the chat or in a file of this repository.**
+- **By hand, without a key:** the skill gives you the text, you generate it with Puck in AI Studio and upload the audio. The skill splits it across the scenes.
+
+Until you have Puck, it uses a temporary voice and tells you so.
+
+On the free tier, Google may use what you send to improve its products. Keep that in mind with internal manuals.
+
+## How it is built
+
+<p align="center"><img src="docs/img/estructura-en.png" alt="You ask, SKILL.md asks questions and writes the script, opens the guide it needs, runs the scripts and delivers the video" width="100%"></p>
+
+```text
+kaxbe-gen/              repository
+├── kaxbe-gen.skill     what you upload to Claude
+├── kaxbe-gen/          the skill itself
+│   ├── SKILL.md        main instructions
+│   ├── references/     one guide per topic; only the needed one is opened
+│   ├── scripts/        create folders, read manuals and build the video
+│   └── assets/         Remotion template
+└── docs/img/           images for this page
+```
+
+When you start a story, the skill creates and reads these folders for you:
+
+```text
+videos/foco/
+├── ejemplos/           put what you like here
+├── personaje/          character sheet and drawing
+├── serie.md            the plot, what won and what cannot change
+├── parte-1/            script, voices and video
+└── parte-2/
+```
+
+## Common questions
+
+**How long does it take?** Building a 30-second video takes about two minutes, plus the time to write and draw it. The first time adds the installation.
+
+**What is Remotion, and do I have to learn it?** It is the engine that animates the text, the A and B boxes and the transitions. The skill installs and uses it on its own. If it can't be installed, for example because Claude has no network access, the skill uses a simpler engine and tells you. Animated drawings do need Node.js.
+
+**Does it cost anything?** Animations don't use video credits. Remotion is free for individuals and companies of up to 3 employees; larger ones need [its license](https://www.remotion.dev/docs/license). Realistic clips from Kling, Veo or Runway are paid separately and optional.
+
+**How do I update it?** Download the new file, delete the previous version in Claude and upload the new one.
+
+**Can I publish these videos?** Yes, but YouTube and TikTok sometimes require you to say that AI was used. The skill tells you what to mark.
+
+---
+
+<p align="center"><sub>Made by Kaxbe</sub></p>

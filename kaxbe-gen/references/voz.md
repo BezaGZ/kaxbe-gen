@@ -1,0 +1,50 @@
+# Voz
+
+La voz por defecto es **Puck** (alegre y ágil), una de las voces de Google Gemini. Habla español sin configurar nada.
+
+| Uso | Voz | `estilo` sugerido |
+|---|---|---|
+| Ráfagas | Puck | "muy serio, como noticiero, ritmo rápido" |
+| Historias por partes | Puck | "misterioso, en voz baja, ritmo ágil" |
+| Terror o reflexión | Algenib (grave) | "grave y pausado" |
+| Didáctico y proyectos | Puck, o Charon si la quieren más formal | "profesional, claro y cercano, ritmo tranquilo" |
+
+Usa la misma voz en toda la serie: es parte del personaje.
+
+## Con clave de Google (automático)
+
+Requiere la variable de entorno `GEMINI_API_KEY`, que se crea en aistudio.google.com. Pide que la guarden en la configuración del entorno. No pidas que la peguen en el chat ni la escribas en `plan.json`.
+
+```json
+"voz": {"motor": "gemini", "nombre": "Puck", "estilo": "misterioso, ritmo ágil"}
+```
+
+Modelo por defecto: `gemini-3.8-flash-tts` (diciembre de 2026). Si la respuesta dice que el modelo no existe, busca el actual en ai.google.dev/gemini-api/docs/speech-generation y ponlo en `voz.modelo`. Hay nivel gratuito, y Google puede usar ese contenido para mejorar sus productos: con manuales internos, avísalo antes y propón el nivel de pago o Piper.
+
+Pausas y gestos van dentro de la narración entre signos, como `<short pause>` o `<laugh>`. Ojo: también saldrían en los subtítulos, así que úsalos solo sin subtítulos; si no, usa `pausa`.
+
+## Sin clave (descargar de Google AI Studio)
+
+1. Exporta la narración: `python scripts/render.py plan.json --guion guion.txt`.
+2. La persona abre aistudio.google.com, entra a la generación de voz, elige una sola voz, **Puck**, y pega el texto.
+3. Escribe el estilo en su campo, no dentro del texto, porque el texto se lee tal cual.
+4. Presiona **Run** y espera a que termine. El botón de descarga aparece en la barra de audio de abajo; con la vista previa no aparece.
+5. Entrega el .wav y ponlo en el plan:
+
+```json
+"voz": {"audio_completo": "puck.wav"}
+```
+
+El script corta ese audio por escenas usando las pausas y muestra los cortes. Comprueba que cada frase cae en su escena. Si alguna queda mal, pide un audio por escena y usa `audio` en cada una. El texto leído debe ser idéntico a la narración del plan.
+
+Desde el teléfono este camino es incómodo. Recomienda guardar la clave una vez, desde la computadora, y mientras tanto entrega con voz provisional.
+
+## Mientras no haya voz de Google
+
+No te detengas: genera el video con una voz provisional y dilo al entregar.
+
+- **Piper**, gratis y local, sirve en cualquier equipo: `pip install piper-tts` y una voz de github.com/k2-fsa/sherpa-onnx/releases (etiqueta `tts-models`), por ejemplo `vits-piper-es_MX-claude-high.tar.bz2`. Plan: `{"motor": "piper", "modelo": "es_MX-claude-high.onnx", "velocidad": 1.1}`. Los archivos `.onnx` y `.onnx.json` van juntos.
+- **Mac**: `{"motor": "say", "nombre": "Paulina"}`.
+- **Sin voz**: `{"motor": "ninguna"}`, con subtítulos a ritmo de lectura.
+
+No clones la voz de una persona real sin su permiso.

@@ -1,0 +1,131 @@
+"""Motor de Remotion: se instala solo la primera vez y dibuja el video sin audio.
+
+Lo usa render.py. También sirve suelto:
+  python motor_remotion.py preparar     instala el motor y las skills oficiales de Remotion
+"""
+import hashlib, json, os, re, shutil, subprocess, sys
+from pathlib import Path
+
+PLANTILLA = Path(__file__).resolve().parent.parent / "assets" / "remotion"
+
+
+class SinRemotion(Exception):
+    """No se pudo preparar; render.py sigue con el motor sencillo."""
+
+
+def correr(cmd, cwd, seg):
+    try:
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=seg)
+    except (OSError, subprocess.TimeoutExpired) as ex:
+        return False, str(ex)
+    return r.returncode == 0, (r.stdout + r.stderr)[-2500:]
+
+
+def carpeta():
+    h = hashlib.sha256((PLANTILLA / "package.json").read_bytes()).hexdigest()[:8]
+    return Path(os.environ.get("KAXBE_GEN_CACHE", Path.home() / ".cache" / "kaxbe-gen")) / f"remotion-{h}"
+
+
+def preparar():
+    """Instala una sola vez, fuera del proyecto de la persona. Devuelve la carpeta del motor."""
+    if not shutil.which("npm"):
+        raise SinRemotion("falta Node.js")
+    d = carpeta()
+    if not (d / "listo").exists():
+        print("preparando Remotion, solo la primera vez...", flush=True)
+        d.mkdir(parents=True, exist_ok=True)
+        shutil.copy(PLANTILLA / "package.json", d)
+        ok, sal = correr(["npm", "install", "--no-audit", "--no-fund"], d, 600)
+        if not ok:
+            raise SinRemotion("npm no pudo instalarlo: " + sal[-300:])
+        # Guías oficiales para escribir escenas. Son una ayuda: si fallan, el motor funciona igual.
+        ok, _ = correr(["npx", "remotion", "skills", "add"], d, 90)
+        if not ok:
+            print("aviso: no se pudieron bajar las skills de Remotion; el video sale igual")
+        (d / "listo").touch()
+    return d
+
+
+def navegador(d):
+    """El navegador propio de Remotion o, si no se puede bajar, el Chrome del equipo."""
+    marca = d / "navegador.txt"
+    if marca.exists() and (not marca.read_text() or Path(marca.read_text()).exists()):
+        ruta = marca.read_text()
+    else:
+        ok, _ = correr(["npx", "remotion", "browser", "ensure"], d, 240)
+        ruta = "" if ok else next(filter(None, [
+            os.environ.get("CHROME_PATH"), shutil.which("google-chrome"), shutil.which("chromium"),
+            *[p for p in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                          "C:/Program Files/Google/Chrome/Application/chrome.exe") if Path(p).exists()],
+            *map(str, sorted(Path(os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or Path.home() / ".cache/ms-playwright")
+                             .glob("chromium-*/chrome-linux*/chrome")))]), None)
+        if ruta is None:
+            raise SinRemotion("no hay navegador para dibujar")
+        marca.write_text(ruta)
+    return ["--browser-executable", ruta] if ruta else []
+
+
+def dibujar(props, base, tmp, salida):
+    """props: el plan ya calculado. Las rutas de sus escenas son relativas a base."""
+    motor = preparar()
+    # Copia de trabajo: así dos videos a la vez no se pisan.
+    obra, pub = tmp / "obra", tmp / "obra" / "public"
+    shutil.copytree(PLANTILLA / "src", obra / "src"); pub.mkdir()
+    shutil.copy(PLANTILLA / "tsconfig.json", obra); shutil.copy(motor / "package.json", obra)
+    os.symlink(motor / "node_modules", obra / "node_modules", target_is_directory=True)
+
+    copiadas = {}
+    def publicar(ref, con_carpeta=False):
+        ruta, _, h = ref.partition("#")
+        origen = (base / ruta).resolve()
+        raiz = origen.parent if con_carpeta else origen
+        if raiz not in copiadas:
+            dest = pub / f"r{len(copiadas)}"
+            if con_carpeta:
+                shutil.copytree(raiz, dest, ignore=shutil.ignore_patterns("*.mp4", "*.mov", "*.wav", "node_modules", ".*"))
+            else:
+                dest.mkdir(); shutil.copy(origen, dest)
+            copiadas[raiz] = dest.name
+        return f"{copiadas[raiz]}/{origen.name}" + (f"#{h}" if h else "")
+
+    importes, tabla, archivos = [], [], {}
+    for e in props["escenas"]:
+        for k in ("imagen", "clip"):
+            if e.get(k):
+                e[k] = publicar(e[k])
+        if e.get("animacion"):
+            e["animacion"] = publicar(e["animacion"], True)
+        if e.get("remotion"):
+            ruta, _, comp = e["remotion"].partition("#")
+            origen = (base / ruta).resolve()
+            if origen not in archivos:
+                archivos[origen] = f"propia{len(archivos)}"
+                shutil.copy(origen, obra / "src" / f"{archivos[origen]}{origen.suffix}")
+            alias = f"{archivos[origen]}_{comp}"
+            linea = f'import {{ {comp} as {alias} }} from "./{archivos[origen]}";'
+            if linea not in importes:
+                importes.append(linea); tabla.append(f'  "{alias}": {alias},')
+            e["remotion"] = alias
+    if importes:
+        (obra / "src" / "propias.ts").write_text(
+            'import type { ComponentType } from "react";\n' + "\n".join(importes)
+            + "\n\nexport const propias: Record<string, ComponentType<{ dur: number }>> = {\n" + "\n".join(tabla) + "\n};\n",
+            encoding="utf-8")
+    (obra / "props.json").write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+    ok, sal = correr(["npx", "remotion", "render", "src/index.ts", "Video", str(salida), "--props=props.json",
+                      "--muted", "--codec=h264", "--crf=16", "--image-format=jpeg", "--jpeg-quality=92",
+                      "--log=error", *navegador(motor)], obra, 3000)
+    if not ok:
+        err = re.sub(r"\x1b\[[0-9;]*m", "", sal)
+        raise RuntimeError(err[-1500:])
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["preparar"]:
+        sys.exit(__doc__)
+    try:
+        d = preparar()
+    except SinRemotion as ex:
+        sys.exit(f"ERROR: {ex}")
+    print("motor:", d)
+    print("guías para escribir escenas:", d / ".claude" / "skills" / "remotion-markup" / "SKILL.md")
