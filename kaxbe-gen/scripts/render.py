@@ -279,43 +279,83 @@ def hacer_voz(texto, voz, base, destino):
         salir("voz.motor debe ser gemini, piper, say o ninguna")
 
 
+def pausas(ruta, total):
+    """Pausas del habla. Solo oye de 80 a 900 Hz: ahí está la voz y no las respiraciones."""
+    voz = "highpass=f=80,lowpass=f=900"
+    def medir(filtro):
+        return subprocess.run(["ffmpeg", "-i", str(ruta), "-af", f"{voz},{filtro}", "-f", "null", "-"],
+                              capture_output=True, text=True).stderr
+    pico = re.search(r"max_volume: (-?[\d.]+) dB", medir("volumedetect"))
+    if not pico:
+        salir(f"no se pudo leer el audio {ruta}")
+    r = medir(f"silencedetect=noise={float(pico.group(1)) - 32}dB:d=0.2")
+    ini = [max(0, float(x)) for x in re.findall(r"silence_start: (-?[\d.]+)", r)]
+    fin = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", r)] + [total]
+    out = []
+    for x, y in zip(ini, fin):
+        if out and x - out[-1][1] < .12:  # un chasquido no parte la pausa en dos
+            out[-1][1] = y
+        else:
+            out.append([x, y])
+    return out
+
+
 def partir_audio(ruta, textos, tmp):
     """Corta un solo audio en una parte por escena, usando las pausas como cortes."""
-    total = duracion(ruta)
     if len(textos) == 1:
         return [ruta]
-    r = subprocess.run(["ffmpeg", "-i", str(ruta), "-af", "silencedetect=noise=-38dB:d=0.12", "-f", "null", "-"],
-                       capture_output=True, text=True).stderr
-    ini = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", r)]
-    fin = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", r)]
-    sil = [((a + b) / 2, b - a) for a, b in zip(ini, fin) if a > .2 and b < total - .2]
-    n = len(textos) - 1
-    if len(sil) < n:
-        salir(f"el audio tiene {len(sil)} pausas y se necesitan {n}. Entrega un audio por escena")
-    largo = [len(t) + 6 for t in textos]
-    meta, ac = [], 0
-    for l in largo[:-1]:
-        ac += l; meta.append(total * ac / sum(largo))
-    # Elige una pausa por corte, en orden: cerca de lo esperado y lo más larga posible.
+    total = duracion(ruta)
+    sil = pausas(ruta, total)
+    ini = sil.pop(0)[1] if sil and sil[0][0] < .05 else 0
+    fin = sil.pop()[0] if sil and sil[-1][1] > total - .05 else total
+    n, m = len(textos), len(sil)
+    if m < n - 1:
+        salir(f"el audio tiene {m} pausas y se necesitan {n - 1}. Entrega un audio por escena")
+    # Tramos de voz entre pausas: de "desde[a]" a "hasta[b]" van los tramos a..b.
+    desde, hasta = [ini] + [y for _, y in sil], [x for x, _ in sil] + [fin]
+    habla = [0]
+    for x, y in zip(desde, hasta):
+        habla.append(habla[-1] + y - x)
+    ritmo = habla[-1] / sum(map(len, textos))
+    espera = [len(t) * ritmo for t in textos]
+    # Reparte los tramos: cada escena dura lo que pide su texto y los cortes caen en pausas largas.
     inf = float("inf")
-    costo = [[inf] * len(sil) for _ in range(n)]; de = [[-1] * len(sil) for _ in range(n)]
-    for i in range(n):
-        mejor, mj = (0, -1) if i == 0 else (inf, -1)
-        for j, (t, d) in enumerate(sil):
-            if i and j and costo[i - 1][j - 1] < mejor:
-                mejor, mj = costo[i - 1][j - 1], j - 1
-            costo[i][j] = mejor + abs(t - meta[i]) - 4 * min(d, 1.2); de[i][j] = mj
-    j = min(range(len(sil)), key=lambda q: costo[-1][q]); cortes = []
-    for i in range(n - 1, -1, -1):
-        cortes.append(sil[j][0]); j = de[i][j]
-    lim = [0, *reversed(cortes), total]; out = []
-    print("cortes del audio (s):", ", ".join(f"{x:.1f}" for x in lim[1:-1]))
-    for i, (a, b) in enumerate(zip(lim, lim[1:])):
+    costo = [[inf] * (m + 2) for _ in range(n + 1)]; de = [[0] * (m + 2) for _ in range(n + 1)]
+    costo[0][0] = 0
+    for i in range(1, n + 1):
+        for b in range(i, m + 2):
+            premio = 2 * min(sil[b - 1][1] - sil[b - 1][0], 1.2) if b <= m else 0
+            for a in range(i - 1, b):
+                c = costo[i - 1][a] + ((habla[b] - habla[a] - espera[i - 1]) / (.4 + .2 * espera[i - 1])) ** 2 - premio
+                if c < costo[i][b]:
+                    costo[i][b], de[i][b] = c, a
+    tramos, b = [], m + 1
+    for i in range(n, 0, -1):
+        tramos.append((de[i][b], b)); b = de[i][b]
+    out = []
+    print("escenas en el audio (s):")
+    for i, (a, b) in enumerate(reversed(tramos)):
+        # Deja un margen para no comerse consonantes suaves, sin pasar de la mitad de la pausa.
+        x = max(0, desde[a] - (min(.15, (sil[a - 1][1] - sil[a - 1][0]) / 2) if a else .15))
+        y = min(total, hasta[b - 1] + (min(.25, (sil[b - 1][1] - sil[b - 1][0]) / 2) if b <= m else .25))
+        print(f"  {i + 1:2}: {x:5.1f} a {y:5.1f}  {textos[i][:48]}")
         p = tmp / f"parte{i}.wav"
-        quitar = "silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.04"
-        ff("-ss", a, "-t", b - a, "-i", ruta, "-af", f"{quitar},areverse,{quitar},areverse", p)
+        # atrim y no -ss: en los .wav de AI Studio la búsqueda de ffmpeg devuelve audio vacío.
+        ff("-i", ruta, "-af", f"atrim={x:.3f}:{y:.3f},asetpts=PTS-STARTPTS", p)
         out.append(p)
     return out
+
+
+def comprobar_voces(plan, voces):
+    """Se detiene si a una escena le falta voz: casi siempre es un corte mal hecho."""
+    mal = []
+    for i, (e, v) in enumerate(zip(plan["escenas"], voces), 1):
+        if v and e.get("narracion"):
+            d, pide = duracion(v), len(e["narracion"].split()) / PALABRAS_POR_SEGUNDO
+            if d < .4 * pide:
+                mal.append(f"escena {i}: la voz dura {d:.1f} s y su texto pide unos {pide:.1f} s")
+    if mal:
+        salir("\n  " + "\n  ".join(mal) + "\nRevisa que el audio diga lo mismo que la narración, o entrega un audio por escena")
 
 
 def preparar_voces(plan, base, tmp):
@@ -726,6 +766,7 @@ def main():
         for s in {e.get("sfx") for e in plan["escenas"]} & SFX | {plan.get("musica")} & MUSICA:
             sonidos[s] = tmp / f"{s}.wav"; sintetizar(s, sonidos[s])
         voces = preparar_voces(plan, base, tmp)
+        comprobar_voces(plan, voces)
         cuadros, subs = zip(*(tiempos(e, v) for e, v in zip(plan["escenas"], voces)))
         durs = [n / FPS for n in cuadros]
         for i, (e, d) in enumerate(zip(plan["escenas"], durs), 1):

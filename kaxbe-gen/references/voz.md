@@ -35,7 +35,7 @@ Pausas y gestos van dentro de la narración entre signos, como `<short pause>` o
 "voz": {"audio_completo": "puck.wav"}
 ```
 
-El script corta ese audio por escenas usando las pausas y muestra los cortes. Comprueba que cada frase cae en su escena. Si alguna queda mal, pide un audio por escena y usa `audio` en cada una. El texto leído debe ser idéntico a la narración del plan.
+El script corta ese audio por escenas usando las pausas y el largo de cada frase, y muestra dónde empieza y termina cada una. Se detiene si a una escena le falta voz. Comprueba que cada frase cae en su escena. Si alguna queda mal, pide un audio por escena y usa `audio` en cada una. El texto leído debe ser idéntico a la narración del plan.
 
 Desde el teléfono este camino es incómodo. Recomienda guardar la clave una vez, desde la computadora, y mientras tanto entrega con voz provisional.
 
