@@ -17,6 +17,7 @@ You don't need to edit or install video software. You write in the chat and the 
 | **A story on a topic** | "Tell me in one minute what would happen if the Moon disappeared." |
 | **Videos about a system** | "Here is the sales system manual; propose the videos." |
 | **Ads** | "Make a 20-second ad for my coffee shop, with the cup spinning in 3D." |
+| **A specific style** | "Make a legend in ink wash", "Put it in a 3D world" or "Explain how rain works on a chalkboard." |
 
 ## Start from scratch
 
@@ -134,7 +135,7 @@ videos/foco/
 
 ## Common questions
 
-**How long does it take?** Building a 30-second video takes about two minutes, plus the time to write and draw it. The first time adds the installation.
+**How long does it take?** Building a 30-second video takes about two minutes, plus the time to write and draw it. The first time adds the installation. A 3D world takes much longer: on claude.ai, with no graphics card, expect about a minute per second of video.
 
 **What is Remotion, and do I have to learn it?** It is the engine that animates the text, the A and B boxes and the transitions. The skill installs and uses it on its own. If it can't be installed, for example because Claude has no network access, the skill uses a simpler engine and tells you. Animated drawings do need Node.js.
 

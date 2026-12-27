@@ -17,6 +17,7 @@ No tienes que saber editar ni instalar programas de video. Tú escribes en el ch
 | **Historia de un tema** | "Cuéntame en un minuto qué pasaría si la Luna desapareciera." |
 | **Videos de un sistema** | "Este es el manual del sistema de ventas; propón los videos." |
 | **Anuncios** | "Haz un anuncio de 20 segundos de mi cafetería, con el vaso girando en 3D." |
+| **Un estilo en especial** | "Hazme una leyenda en tinta china", "Ponla en un mundo 3D" o "Explica cómo llueve en una pizarra con tiza." |
 
 ## Empieza desde cero
 
@@ -134,7 +135,7 @@ videos/foco/
 
 ## Preguntas frecuentes
 
-**¿Cuánto tarda?** Armar un video de 30 segundos toma unos dos minutos, además del tiempo de escribir y dibujar. La primera vez suma la instalación.
+**¿Cuánto tarda?** Armar un video de 30 segundos toma unos dos minutos, además del tiempo de escribir y dibujar. La primera vez suma la instalación. Un mundo en 3D tarda bastante más: en claude.ai, sin tarjeta gráfica, cuenta cerca de un minuto por cada segundo de video.
 
 **¿Qué es Remotion y tengo que aprenderlo?** Es el motor que anima los textos, las cajas A y B y las transiciones. La skill lo instala y lo usa sola. Si no puede instalarlo, por ejemplo porque Claude no tiene permiso de red, usa un motor más sencillo y te avisa. Los dibujos animados sí necesitan Node.js.
 
