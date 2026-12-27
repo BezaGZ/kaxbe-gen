@@ -79,7 +79,7 @@ The skill reads its folder again and continues with the same character and the s
 
 A 30 to 45 second video where your logo is drawn with lines and guides, followed by your name, your colors and what you do. Scenes change on the beat of the music.
 
-<p align="center"><img src="docs/img/marca.jpg" alt="The Kaxbe Gen logo: guides first, then the outline, the fill and finally the name" width="100%"></p>
+<p align="center"><a href="docs/video/marca-en.mp4"><img src="docs/img/marca-en.gif" alt="Kaxbe Gen presentation: the logo is drawn with guides, then come the name, the colors, the styles and the closing" width="100%"></a><br><sub>Made with the skill. Click it to watch with sound.</sub></p>
 
 **1. Put this in a folder:**
 
@@ -143,7 +143,7 @@ kaxbe-gen/              repository
 │   │   └── skills/     GSAP, LottieFiles, Three.js and Manim guides, with their licenses
 │   ├── scripts/        create folders, read manuals and build the video
 │   └── assets/         Remotion template, 3D world, styles, brand and gestures
-└── docs/img/           images for this page
+└── docs/               images and video for this page
 ```
 
 When you start a story, the skill creates and reads these folders for you:

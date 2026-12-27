@@ -79,7 +79,7 @@ La skill relee su carpeta y continúa con el mismo personaje y los mismos hechos
 
 Un video de 30 a 45 segundos en el que tu logotipo se dibuja con líneas y guías, y luego salen tu nombre, tus colores y lo que haces. Las escenas cambian con el golpe de la música.
 
-<p align="center"><img src="docs/img/marca.jpg" alt="El logotipo de Kaxbe Gen: primero las guías, luego el trazo, el relleno y al final el nombre" width="100%"></p>
+<p align="center"><a href="docs/video/marca-es.mp4"><img src="docs/img/marca-es.gif" alt="Presentación de Kaxbe Gen: el logotipo se dibuja con guías, salen el nombre, los colores, los estilos y el cierre" width="100%"></a><br><sub>Hecho con la skill. Tócalo para verlo con sonido.</sub></p>
 
 **1. Junta esto en una carpeta:**
 
@@ -143,7 +143,7 @@ kaxbe-gen/              repositorio
 │   │   └── skills/     guías de GSAP, LottieFiles, Three.js y Manim, con su licencia
 │   ├── scripts/        crean carpetas, leen manuales y arman el video
 │   └── assets/         plantilla de Remotion, mundo 3D, estilos, marca y gestos
-└── docs/img/           imágenes de esta página
+└── docs/               imágenes y video de esta página
 ```
 
 Al empezar una historia, la skill crea y lee estas carpetas por ti:
