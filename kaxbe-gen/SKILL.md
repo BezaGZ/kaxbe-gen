@@ -22,6 +22,7 @@ Quien usa esta skill puede no saber qué hace falta para un video. Pregúntalo t
 4. **¿Cómo quieres que se vea y se mueva?** Ofrece solo los estilos que le van a su video, con la recomendada primero:
    - *Dibujo animado con personaje* (recomendado en historias)
    - *Personaje dibujado dentro de un mundo en 3D*, con cámara que se mueve: el más vistoso y el que más tarda
+   - *Muñecos en 3D*: personajes completos que corren, lloran y se abrazan, con lugares en 3D (recomendado en historias de humor con narrador). También tarda
    - *Hecho a mano*. En historias: tinta china, acuarela, manga, teatro de sombras o papel recortado. En didácticos: pizarra con tiza o libreta con plumón. Ofrece los dos que mejor vayan con el tema, no los siete
    - *Producto u objeto en 3D, girando con luz de comercial*
    - *Letras y formas en movimiento*
@@ -56,6 +57,7 @@ Guarda en `videos/perfil.md` lo estable: dónde publica, voz, colores, estilo y 
 
 - "Hazme una historia de terror por partes, que la gente elija A o B."
 - "Dame cinco ráfagas absurdas con el mismo personaje."
+- "Cuéntame con muñecos en 3D la vez que se fue el internet."
 - "Este es el manual del sistema de ventas; propón los videos."
 - "Haz un anuncio de 20 segundos de mi cafetería, con el vaso girando en 3D."
 - "Haz la presentación de mi marca; aquí está mi logotipo."
@@ -112,7 +114,7 @@ Si la persona pidió el video terminado, elige tú el personaje y el guion, ens�
 Lee `references/animacion.md`: dice qué opción va con el estilo elegido, cómo lograr que el movimiento tenga peso y qué guía abrir. Después lee `references/escenas.md` y haz cada escena con una de estas:
 
 - **`animacion`**: la dibujas tú en HTML/SVG. No cuesta nada, el personaje sale idéntico siempre y es la opción por defecto para historias.
-- **`remotion`**: componente de React, para 3D, personajes 2D en mundo 3D, mapas y letras o formas en movimiento.
+- **`remotion`**: componente de React, para 3D, muñecos en 3D, personajes 2D en mundo 3D, mapas y letras o formas en movimiento.
 - **`manim`**: `archivo.py#Escena`, para diagramas, gráficas y procesos que se construyen paso a paso.
 - **`hyperframes`**: carpeta con un bloque de catálogo ya adaptado a la marca, sobre todo en anuncios.
 - **`lottie`**: un `.json` descargado de LottieFiles. Con `encuadre: "contener"` queda centrado.
@@ -155,8 +157,10 @@ En una historia, `plan.json` va en la carpeta de su parte (`videos/foco/parte-1/
 | `duracion_objetivo` | Segundos que debe durar; avisa si el guion se desvía |
 | `musica`, `volumen_musica` | `tension`, `juguetona`, `pulso` o un archivo. Baja sola cuando hay voz |
 | `al_ritmo` | `true` lleva cada corte al golpe de la música. Sirve en marcas y anuncios sin mucha voz |
-| `subtitulos` | Activos en entretenimiento, apagados en didáctico. El .srt sale siempre |
+| `subtitulos` | Activos en entretenimiento, apagados en didáctico. `"palabra"` pone una a la vez, grande. El .srt sale siempre |
+| `titulares` | `etiqueta` (por defecto) o `dorado`: letras grandes de oro, para historias de humor |
 | `narracion`, `texto` | Lo que se oye y el rótulo en pantalla |
+| `texto_desde`, `texto_hasta` | Segundos de la escena en que sale y se va el rótulo. Úsalo para no adelantar una sorpresa |
 | `sfx`, `volumen_sfx` | `golpe`, `pop`, `whoosh`, `latido` o un archivo |
 | `transicion` | Cómo entra la escena: `corte` (por defecto), `fundido`, `deslizar` o `barrido`. Úsala al cambiar de lugar o de tema, no en todas |
 | `duracion`, `pausa` | Mínimo de segundos y silencio tras la voz. Sin `duracion`, manda la voz |
@@ -178,7 +182,7 @@ python scripts/render.py videos/foco/parte-1/plan.json -o videos/foco/parte-1/vi
 
 `render.py` usa Remotion para títulos, subtítulos por palabra, cajas A/B, transiciones, capturas y terminal. Se instala solo la primera vez, fuera de la carpeta de la persona. No le hables de esto salvo que pregunte o falle.
 
-- **Tarda**: 4 o 5 segundos por cada segundo de video, más un minuto la primera vez. Da al comando el tiempo máximo y, si el video pasa de un minuto y medio, córrelo en segundo plano. Un mundo en 3D tarda más: `references/mundo3d.md`.
+- **Tarda**: 4 o 5 segundos por cada segundo de video, más un minuto la primera vez. Da al comando el tiempo máximo y, si el video pasa de un minuto y medio, córrelo en segundo plano. Un mundo en 3D tarda más: `references/mundo3d.md` y `references/munecos.md`.
 - **Para probar ritmo y guion**, pon `"motor": "sencillo"`: tarda segundos y se ve más plano. Quítalo para la versión final.
 - **Si no se puede instalar**, usa solo el motor sencillo y lo avisa. Entrega igual y dilo en una línea. Las escenas `animacion` necesitan de todos modos Node y un navegador (con Playwright en ese motor), y las `remotion` y `lottie` no salen. Si faltan, el script se detiene y dice qué instalar.
 - **Manim y HyperFrames** también se instalan solos, solo si el plan los usa. Si a Manim le falta algo del sistema, el script dice qué comando correr. Si no se puede, haz el diagrama en HTML y avísalo en una línea.

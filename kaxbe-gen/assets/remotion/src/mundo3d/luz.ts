@@ -5,7 +5,7 @@ import * as THREE from "three";
 import type { GradeParams } from "./color";
 
 type C3 = [number, number, number];
-export type NombreLuz = "dia" | "atardecer" | "noche" | "interior";
+export type NombreLuz = "dia" | "atardecer" | "noche" | "interior" | "cuarto" | "luna";
 export type Luz = {
   /** de dónde viene el sol o la luna: azimut en grados (0 = del fondo, 90 = de la derecha, 180 = de atrás de la cámara) y altura */
   sol: [number, number];
@@ -18,11 +18,13 @@ export type Luz = {
   niebla: string; cerca: number; lejos: number;
   estrellas: number; astro: string | null;
   grado: GradeParams;
+  /** 0 luz de dos tonos, como caricatura; 1 luz suave y redonda, como juguete. La de los muñecos es 1 */
+  suave?: number;
 };
 
 const plano: GradeParams = { ky: [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1], sat: [1, 1, 1], tintS: [0, 0], tintM: [0, 0], tintH: [0, 0], vig: [0, 0.4] };
 
-export const LUCES: Record<NombreLuz, Luz> = {
+const DURAS: Record<"dia" | "atardecer" | "noche" | "interior", Luz> = {
   dia: {
     sol: [128, 46], lit: [1.58, 1.5, 1.33], sombra: [0.3, 0.29, 0.36], tinte: [0.05, 0.06, 0.11],
     carta: [1, 0.97, 0.95], cartaSombra: 0.86, lado: 0.14, ladoTono: [0.92, 0.9, 0.96], borde: [0, 0, 0],
@@ -53,17 +55,30 @@ export const LUCES: Record<NombreLuz, Luz> = {
   },
 };
 
+// Luces suaves, para muñecos: sin línea negra (tinta={0}) y con sombras de color.
+const cuarto: Luz = {
+  ...DURAS.dia, suave: 1, sol: [148, 48], lit: [1.72, 1.52, 1.3], sombra: [0.62, 0.47, 0.54], tinte: [0.02, 0.012, 0.03],
+  cielo: { c: ["#4a3550", "#4a3550", "#4a3550", "#4a3550", "#4a3550"], e: [0, 5, 14, 28, 60] },
+  niebla: "#4a3550", cerca: 14, lejos: 60, grado: { ...plano, sat: [1.05, 1.1, 1.05], vig: [0.2, 0.4] },
+};
+const luna: Luz = {
+  ...DURAS.noche, suave: 1, sol: [145, 44], lit: [1.2, 1.24, 1.56], sombra: [0.4, 0.42, 0.74], tinte: [0.012, 0.016, 0.05],
+  cielo: { c: ["#6a5aa8", "#4c489a", "#333a86", "#232c6c", "#171f50"], e: [0, 5, 14, 28, 60] },
+  niebla: "#4c489a", cerca: 14, lejos: 90, astro: null, grado: { ...plano, sat: [0.95, 0.94, 1], vig: [0.24, 0.4] },
+};
+export const LUCES: Record<NombreLuz, Luz> = { ...DURAS, cuarto, luna };
+
 const v3 = () => ({ value: new THREE.Vector3() });
 /** Un juego de estos valores por <Mundo>: así dos escenas en un fundido no se pisan. */
 export const crearTonos = () => ({
   uLit: v3(), uSombra: v3(), uTinte: v3(), uCarta: v3(), uLadoTono: v3(), uBorde: v3(),
-  uCartaSombra: { value: 1 }, uLado: { value: 0 },
+  uCartaSombra: { value: 1 }, uLado: { value: 0 }, uSuave: { value: 0 },
 });
 export type Tonos = ReturnType<typeof crearTonos>;
 export const ponerLuz = (t: Tonos, l: Luz) => {
   t.uLit.value.set(...l.lit); t.uSombra.value.set(...l.sombra); t.uTinte.value.set(...l.tinte);
   t.uCarta.value.set(...l.carta); t.uLadoTono.value.set(...l.ladoTono); t.uBorde.value.set(...l.borde);
-  t.uCartaSombra.value = l.cartaSombra; t.uLado.value = l.lado;
+  t.uCartaSombra.value = l.cartaSombra; t.uLado.value = l.lado; t.uSuave.value = l.suave ?? 0;
 };
 
 // Dentro del ciclo de luces de three: guarda la sombra real del sol y lo que aportaron las lámparas cercanas.
@@ -78,7 +93,7 @@ if (!LUCES_DE_THREE.includes("directLight.color *= solVe") || !LUCES_DE_THREE.in
 
 const DECL = `#include <common>
 uniform vec3 uLit; uniform vec3 uSombra; uniform vec3 uTinte; uniform vec3 uCarta; uniform vec3 uLadoTono; uniform vec3 uBorde;
-uniform float uCartaSombra; uniform float uLado;`;
+uniform float uCartaSombra; uniform float uLado; uniform float uSuave;`;
 const PREVIO = "float solVe = 1.0;\nvec3 lamparas = vec3( 0.0 );\n" + LUCES_DE_THREE;
 
 const MUNDO = /* glsl */ `
@@ -87,8 +102,8 @@ const MUNDO = /* glsl */ `
   vec3 solV = directionalLights[ 0 ].direction;
   vec3 arribaV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
   float ndl = max( dot( geometryNormal, solV ), 0.0 );
-  float sol = solVe * smoothstep( 0.0, 0.2, ndl );                              // 0 = sombra, 1 = iluminado
-  float cieloK = mix( 0.84, 1.0, 0.5 + 0.5 * dot( geometryNormal, arribaV ) );  // lo que mira arriba, un poco más claro
+  float sol = solVe * mix( smoothstep( 0.0, 0.2, ndl ), sqrt( ndl ), uSuave );                              // 0 = sombra, 1 = iluminado
+  float cieloK = mix( mix( 0.84, 0.72, uSuave ), 1.0, 0.5 + 0.5 * dot( geometryNormal, arribaV ) );  // lo que mira arriba, un poco más claro
   vec3 lit = uLit * mix( 1.0, ndl, 0.35 );
   reflectedLight.directDiffuse = diffuseColor.rgb * mix( uSombra, lit, sol ) * cieloK + uTinte * ( 1.0 - sol ) + lamparas;
   reflectedLight.indirectDiffuse = vec3( 0.0 );

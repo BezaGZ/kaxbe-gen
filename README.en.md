@@ -18,6 +18,7 @@ You don't need to edit or install video software. You write in the chat and the 
 | **Videos about a system** | "Here is the sales system manual; propose the videos." |
 | **Ads** | "Make a 20-second ad for my coffee shop, with the cup spinning in 3D." |
 | **Brand presentation** | "Make a presentation video for my brand; here is my logo." |
+| **A story with 3D puppets** | "Use 3D puppets to tell the story of the day the internet went out." |
 | **A specific style** | "Make a legend in ink wash", "Put it in a 3D world" or "Explain how rain works on a chalkboard." |
 
 ## Start from scratch
@@ -60,7 +61,7 @@ They come together in one message, and "you decide" is a valid answer:
 - Vertical for social media, horizontal for desktop, or both?
 - How long should it be? It can be as long as the story needs.
 - Do you have a folder with examples, characters or logos?
-- How should it look and move? Animated drawing, a character in a 3D world, handmade (ink, watercolor, manga, shadow puppets, cut paper, chalkboard or notebook), 3D object, moving letters, diagrams, map or realistic; and the mood: playful, energetic, elegant or serious.
+- How should it look and move? Animated drawing, 3D puppets, a character in a 3D world, handmade (ink, watercolor, manga, shadow puppets, cut paper, chalkboard or notebook), 3D object, moving letters, diagrams, map or realistic; and the mood: playful, energetic, elegant or serious.
 - Whatever is missing for that video: whether you have a character, who the tutorial is for or, in an ad, what you offer, who it is for and what viewers should do. For a brand, what [Present your brand](#present-your-brand) lists.
 
 ### 5. Approve the script
@@ -98,6 +99,22 @@ A 30 to 45 second video where your logo is drawn with lines and guides, followed
 
 **5. Get the video.** Watch it with sound. If you don't like something, say the scene number: "in scene 4, change the sentence".
 
+## Tell a story with 3D puppets
+
+Full characters that talk, run, get scared, cry and hug, with a golden title and one subtitle word at a time. They work well for anecdotes and humor.
+
+<p align="center"><img src="docs/img/munecos.jpg" alt="Eight 3D puppets: one waves, one is scared, one cries, one runs and one celebrates" width="100%"></p>
+
+**1. Write:**
+
+> Use kaxbe-gen. Make a funny story with 3D puppets, vertical, 30 seconds long. It is about ___. The characters are ___ and ___.
+
+**2. Describe them.** For example: "Chepe, with a moustache, a tall quiff and blue pajamas". If you don't, the skill suggests them.
+
+**3. Approve the script and the scene sheet.** Change clothes, hair, faces or places there.
+
+**4. Wait for the video.** On claude.ai, a 30-second video takes about 15 minutes.
+
 ## Google's Puck voice
 
 The skill uses **Puck**. There are two ways to get it:
@@ -119,6 +136,7 @@ You choose how it should look and the skill picks what to make it with. Whatever
 |---|---|---|
 | Animated drawing | [GSAP](https://github.com/greensock/gsap-skills) and [LottieFiles](https://github.com/LottieFiles/motion-design-skill) | GSAP moves the character with anticipation, weight and bounce. LottieFiles teaches Claude how long each move lasts and when it slows down |
 | Character in a 3D world | [claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) and Three.js | Drawn characters inside a set with a moving camera, ink lines, shadows and a blurred background. It is the slowest one |
+| 3D puppets | Three.js and our own puppet | Full characters with hands, eyes, mouth and clothes that talk, run, cry and hug |
 | Handmade | Our own filters | Ink wash, watercolor, manga, shadow puppets, cut paper, chalkboard and notebook. The same drawing in another material |
 | 3D object | [Three.js](https://github.com/CloudAI-X/threejs-skills) | Products and objects that spin, with light and shadows |
 | Letters and shapes, or a map | [Remotion](https://github.com/remotion-dev/skills) and GSAP | Animated text and maps. Remotion also assembles every video |

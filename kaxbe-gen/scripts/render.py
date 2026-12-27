@@ -30,8 +30,8 @@ TAM = {"vertical": (1080, 1920), "horizontal": (1920, 1080), "cuadrado": (1080, 
 VISUALES = ("imagen", "clip", "animacion", "remotion", "lottie", "manim", "hyperframes",
             "tarjeta", "comando")
 CLAVES_PLAN = {"titulo", "tipo", "formato", "estilo", "voz", "musica", "volumen_musica", "subtitulos",
-               "duracion_objetivo", "motor", "al_ritmo", "escenas"}
-CLAVES_ESCENA = {*VISUALES, "narracion", "texto", "sfx", "volumen_sfx", "duracion", "pausa", "movimiento",
+               "titulares", "duracion_objetivo", "motor", "al_ritmo", "escenas"}
+CLAVES_ESCENA = {*VISUALES, "narracion", "texto", "texto_desde", "texto_hasta", "sfx", "volumen_sfx", "duracion", "pausa", "movimiento",
                  "encuadre", "resaltar", "recorte_inicio", "volumen_clip", "visual", "prompt_imagen",
                  "prompt_video", "estilo_voz", "audio", "decision", "transicion"}
 TRANSICIONES = {"corte", "fundido", "deslizar", "barrido"}
@@ -121,6 +121,10 @@ def revisar(plan, base):
     m = plan.get("musica")
     if m and m not in MUSICA and not (base / m).exists():
         err.append(f"no existe la música '{m}' (incluidas: {sorted(MUSICA)})")
+    if plan.get("subtitulos") not in (None, True, False, "palabra"):
+        err.append('subtitulos es true, false o "palabra" (una a la vez)')
+    if plan.get("titulares") not in (None, "etiqueta", "dorado"):
+        err.append("titulares es etiqueta o dorado")
     if plan.get("al_ritmo") and not m:
         err.append("al_ritmo necesita musica")
     for i, e in enumerate(esc, 1):
@@ -627,12 +631,12 @@ def agrupar(palabras, maxp=4, maxc=20):
     return out[::-1]
 
 
-def trozos(texto, ini, dur):
-    """Reparte el texto en grupos cortos; el tiempo va según su largo y las pausas."""
+def trozos(texto, ini, dur, maxp=4):
+    """Reparte el texto en grupos de hasta maxp palabras; el tiempo va según su largo y las pausas."""
     grupos = []
     for frase in re.split(r"(?<=[.!?…])\s+", texto.strip()):
-        grupos += agrupar(frase.split())
-    pesos = [len(g) + (6 if g[-1] in ".!?…:" else 3 if g[-1] in ",;" else 0) for g in grupos]
+        grupos += agrupar(frase.split(), maxp)
+    pesos = [len(g) + (2 if maxp == 1 else 0) + (6 if g[-1] in ".!?…:" else 3 if g[-1] in ",;" else 0) for g in grupos]
     k, t, out = dur / max(1, sum(pesos)), ini, []
     for g, p in zip(grupos, pesos):
         out.append((g, t, t + p * k)); t += p * k
@@ -640,13 +644,13 @@ def trozos(texto, ini, dur):
 
 
 # ---------- escena ----------
-def tiempos(e, voz):
+def tiempos(e, voz, maxp=4):
     """Cuadros de la escena y subtítulos con sus tiempos."""
     dvoz = duracion(voz) if voz else 0
     if voz is None and e.get("narracion"):
         dvoz = len(e["narracion"].split()) / PALABRAS_POR_SEGUNDO
     n = max(1, round(max(float(e.get("duracion", 0)), dvoz + float(e.get("pausa", PAUSA))) * FPS))
-    return n, trozos(e["narracion"], 0, dvoz) if e.get("narracion") else []
+    return n, trozos(e["narracion"], 0, dvoz, maxp) if e.get("narracion") else []
 
 
 def lleva_subtitulos(plan, e):
@@ -678,7 +682,7 @@ def audio_escena(i, e, voz, dur, base, tmp, sonidos):
 def con_remotion(plan, base, tmp, dib, cuadros, subs, salida, fotos=None):
     esc = []
     for e, n, sb in zip(plan["escenas"], cuadros, subs):
-        x = {k: e[k] for k in ("narracion", "texto", "decision", "resaltar", "tarjeta", "comando", "animacion",
+        x = {k: e[k] for k in ("narracion", "texto", "texto_desde", "texto_hasta", "decision", "resaltar", "tarjeta", "comando", "animacion",
                                "remotion", "lottie", "clip", "imagen") if e.get(k)}
         x.update(frames=n, golpes=e.get("golpes", []), subs=[{"texto": g, "a": a, "b": b} for g, a, b in sb] if lleva_subtitulos(plan, e) else [],
                  transicion=e.get("transicion", "corte"), recorte=float(e.get("recorte_inicio", .3)),
@@ -688,7 +692,8 @@ def con_remotion(plan, base, tmp, dib, cuadros, subs, salida, fotos=None):
             x["ancho"], x["alto"] = Image.open(base / e["imagen"]).size
         esc.append(x)
     motor_remotion.dibujar({"W": dib.W, "H": dib.H, "fps": FPS, "pro": dib.pro, "acento": dib.acento,
-                            "fondo": dib.fondo, "escenas": esc}, base, tmp, salida, fotos)
+                            "fondo": dib.fondo, "titulares": plan.get("titulares", "etiqueta"),
+                            "subtitulos": "palabra" if plan.get("subtitulos") == "palabra" else "grupos", "escenas": esc}, base, tmp, salida, fotos)
 
 
 def hacer_escena(i, e, n, subs, plan, base, tmp, dib):
@@ -729,16 +734,18 @@ def hacer_escena(i, e, n, subs, plan, base, tmp, dib):
     def centro(im, cy, a=0.0, b=dur + 1):
         capas.append((im, (W - im.width) // 2, int(H * cy - im.height / 2), a, b))
     vert = H >= W
+    desde, hasta = float(e.get("texto_desde", 0)), float(e.get("texto_hasta", dur + 1))
     if e.get("decision"):
         capas.append((dib.decision(e["decision"]), 0, 0, 0, dur + 1))
     if e.get("texto") and dib.pro:
-        capas.append((dib.titular(e["texto"]), int(W * .05), int(H * (.08 if vert else .05)), 0, dur + 1))
+        capas.append((dib.titular(e["texto"]), int(W * .05), int(H * (.08 if vert else .05)), desde, hasta))
     elif e.get("texto"):
         centro(dib.rotulo(e["texto"], 84 if vert else 64, W * .8, color="#14161C", caja=dib.acento),
-               .2 if vert else .1)
+               .2 if vert else .1, desde, hasta)
+    una = plan.get("subtitulos") == "palabra"
     if lleva_subtitulos(plan, e):
         for g, a, b in subs:
-            centro(dib.rotulo(g, 78 if vert else 58, W * .84), .7 if vert else .9, a, b)
+            centro(dib.rotulo(g.upper() if una else g, 120 if una else 78 if vert else 58, W * .84), .7 if vert else .9, a, b)
 
     ult = "v0"
     for j, (im, x, y, a, b) in enumerate(capas, 1):
@@ -877,7 +884,7 @@ def main():
             motores_extra.convertir(plan, base, dib.W, dib.H, FPS, dib.fondo, tmp)
         except (motores_extra.NoDisponible, RuntimeError) as ex:
             salir(str(ex))
-        cuadros, subs = zip(*(tiempos(e, v) for e, v in zip(plan["escenas"], voces)))
+        cuadros, subs = zip(*(tiempos(e, v, 1 if plan.get("subtitulos") == "palabra" else 4) for e, v in zip(plan["escenas"], voces)))
         if plan.get("al_ritmo"):
             cuadros = al_ritmo(plan, cuadros, voces, sonidos.get(plan["musica"]) or base / plan["musica"])
         if a.hoja:

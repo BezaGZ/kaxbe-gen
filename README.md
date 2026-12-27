@@ -18,6 +18,7 @@ No tienes que saber editar ni instalar programas de video. Tú escribes en el ch
 | **Videos de un sistema** | "Este es el manual del sistema de ventas; propón los videos." |
 | **Anuncios** | "Haz un anuncio de 20 segundos de mi cafetería, con el vaso girando en 3D." |
 | **Presentación de marca** | "Haz la presentación de mi marca; aquí está mi logotipo." |
+| **Historia con muñecos en 3D** | "Cuéntame con muñecos en 3D la vez que se fue el internet." |
 | **Un estilo en especial** | "Hazme una leyenda en tinta china", "Ponla en un mundo 3D" o "Explica cómo llueve en una pizarra con tiza." |
 
 ## Empieza desde cero
@@ -60,7 +61,7 @@ Llegan juntas, en un solo mensaje, y puedes responder "tú decide":
 - ¿Vertical para redes, horizontal para computadora, o los dos?
 - ¿Cuánto debe durar? Puede ser lo que la historia necesite.
 - ¿Tienes una carpeta con ejemplos, personajes o logotipos?
-- ¿Cómo quieres que se vea y se mueva? Dibujo animado, personaje en un mundo 3D, hecho a mano (tinta, acuarela, manga, sombras, papel recortado, pizarra o libreta), objeto en 3D, letras en movimiento, diagramas, mapa o realista; y con qué ánimo: juguetón, enérgico, elegante o serio.
+- ¿Cómo quieres que se vea y se mueva? Dibujo animado, muñecos en 3D, personaje en un mundo 3D, hecho a mano (tinta, acuarela, manga, sombras, papel recortado, pizarra o libreta), objeto en 3D, letras en movimiento, diagramas, mapa o realista; y con qué ánimo: juguetón, enérgico, elegante o serio.
 - Lo que falte según el caso: si ya tienes personaje, quién verá el tutorial o, en un anuncio, qué ofreces, para quién y qué debe hacer quien lo vea. Para una marca, lo que dice [Presenta tu marca](#presenta-tu-marca).
 
 ### 5. Aprueba el guion
@@ -98,6 +99,22 @@ Un video de 30 a 45 segundos en el que tu logotipo se dibuja con líneas y guía
 
 **5. Recibe el video.** Míralo con sonido. Si algo no te gusta, di el número de la escena: "en la 4, cambia la frase".
 
+## Cuenta una historia con muñecos en 3D
+
+Personajes completos que hablan, corren, se asustan, lloran y se abrazan, con título dorado y una palabra de subtítulo a la vez. Van bien con anécdotas y humor.
+
+<p align="center"><img src="docs/img/munecos.jpg" alt="Ocho muñecos en 3D: uno saluda, otro se asusta, otro llora, otro corre y otro celebra" width="100%"></p>
+
+**1. Escribe:**
+
+> Usa kaxbe-gen. Hazme una historia de humor con muñecos en 3D, vertical, de 30 segundos. Trata de ___. Los personajes son ___ y ___.
+
+**2. Di cómo son.** Por ejemplo: "Chepe, bigote, copete alto y pijama azul". Si no los describes, la skill los propone.
+
+**3. Aprueba el guion y la hoja de escenas.** Cambia ahí la ropa, el pelo, las caras o el lugar.
+
+**4. Espera el video.** En claude.ai, un video de 30 segundos tarda unos 15 minutos.
+
 ## La voz Puck de Google
 
 La skill usa **Puck**. Hay dos formas de tenerla:
@@ -119,6 +136,7 @@ Tú eliges cómo quieres que se vea y la skill escoge con qué hacerlo. Lo que h
 |---|---|---|
 | Dibujo animado | [GSAP](https://github.com/greensock/gsap-skills) y [LottieFiles](https://github.com/LottieFiles/motion-design-skill) | GSAP mueve al personaje con impulso, peso y rebote. LottieFiles le enseña a Claude cuánto dura cada movimiento y cuándo frena |
 | Personaje en un mundo 3D | [claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) y Three.js | Personajes dibujados dentro de un escenario con cámara que se mueve, línea de tinta, sombras y fondo desenfocado. Es el que más tarda |
+| Muñecos en 3D | Three.js y un muñeco propio | Personajes completos con manos, ojos, boca y ropa, que hablan, corren, lloran y se abrazan |
 | Hecho a mano | Filtros propios | Tinta china, acuarela, manga, teatro de sombras, papel recortado, pizarra y libreta. El mismo dibujo, con otro material |
 | Objeto en 3D | [Three.js](https://github.com/CloudAI-X/threejs-skills) | Productos y objetos que giran, con luz y sombras |
 | Letras y formas, o un mapa | [Remotion](https://github.com/remotion-dev/skills) y GSAP | Texto animado y mapas. Remotion además arma todos los videos |

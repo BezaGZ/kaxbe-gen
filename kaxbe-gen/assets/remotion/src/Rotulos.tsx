@@ -29,8 +29,46 @@ const Subtitulo = ({ sub, t, plan }: { sub: Sub; t: number; plan: Plan }) => {
   );
 };
 
+// Una palabra a la vez, grande y en mayúsculas.
+const Palabra = ({ sub, t, plan }: { sub: Sub; t: number; plan: Plan }) => {
+  const vert = plan.H >= plan.W, texto = sub.texto.replace(/[.,;:…"“”«»]/g, "").toUpperCase();
+  const px = Math.min(vert ? 124 : 96, (plan.W * 0.84) / (texto.length * 0.72));
+  const entra = interpolate(t - sub.a, [0, 0.09], [0.72, 1], { ...fijo, easing: Easing.out(Easing.back(2.2)) });
+  const fuerte = texto.length > 5 || /[!?]/.test(texto);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: `${vert ? 68 : 86}%`, translate: "0 -50%", scale: String(entra), textAlign: "center", fontSize: px, lineHeight: 1, color: fuerte ? plan.acento : "white", WebkitTextStroke: `${px * 0.2}px #0B0B0F`, paintOrder: "stroke fill", filter: "drop-shadow(0 8px 0 rgba(0,0,0,.35))" }}>
+      {texto}
+    </div>
+  );
+};
+
+// Título de cuento: letras doradas con borde grueso; cada línea llena el ancho.
+const Dorado = ({ e, plan }: P) => {
+  const f = useCurrentFrame() - Math.round((e.texto_desde ?? 0) * plan.fps);
+  const { fps } = useVideoConfig();
+  const vert = plan.H >= plan.W, palabras = (e.texto ?? "").toUpperCase().split(" "), lineas: string[] = [];
+  const tope = Math.max(9, ...palabras.map((p) => p.length));
+  for (const p of palabras) { const u = lineas.length - 1; if (u >= 0 && `${lineas[u]} ${p}`.length <= tope) lineas[u] += ` ${p}`; else lineas.push(p); }
+  return (
+    <AbsoluteFill style={{ alignItems: "center", top: `${vert ? 21 : 18}%`, height: 0, overflow: "visible" }}>
+      <div style={{ translate: "0 -50%", rotate: "-3deg", textAlign: "center", lineHeight: 1.02 }}>
+        {lineas.map((l, i) => {
+          const px = Math.min(vert ? 200 : 150, (plan.W * (vert ? 0.84 : 0.6)) / (l.length * 0.7));
+          const k = 0.75 + 0.25 * spring({ frame: f - i * 3, fps, config: { damping: 9, stiffness: 190 } });
+          return (
+            <div key={i} style={{ position: "relative", fontSize: px, scale: String(k), whiteSpace: "nowrap" }}>
+              <span style={{ position: "absolute", inset: 0, color: "#2A1206", WebkitTextStroke: `${px * 0.24}px #2A1206`, filter: `drop-shadow(0 ${px * 0.07}px 0 rgba(0,0,0,.4))` }}>{l}</span>
+              <span style={{ position: "relative", backgroundImage: "linear-gradient(180deg,#FFF6B8 18%,#FFD23F 48%,#F08A12 82%)", backgroundClip: "text", WebkitBackgroundClip: "text", color: "transparent" }}>{l}</span>
+            </div>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 const Titulo = ({ e, plan }: P) => {
-  const f = useCurrentFrame();
+  const f = useCurrentFrame() - Math.round((e.texto_desde ?? 0) * plan.fps);
   const { fps } = useVideoConfig();
   const vert = plan.H >= plan.W;
   if (plan.pro) {
@@ -83,11 +121,12 @@ const Decision = ({ e, plan }: P) => {
 export const Rotulos = ({ e, plan }: P) => {
   const t = useCurrentFrame() / plan.fps;
   const sub = e.subs.find((s) => t >= s.a && t < s.b);
+  const conTexto = e.texto && t >= (e.texto_desde ?? 0) && t < (e.texto_hasta ?? Number.POSITIVE_INFINITY);
   return (
     <AbsoluteFill>
       {e.decision ? <Decision e={e} plan={plan} /> : null}
-      {e.texto ? <Titulo e={e} plan={plan} /> : null}
-      {sub ? <Subtitulo sub={sub} t={t} plan={plan} /> : null}
+      {conTexto ? plan.titulares === "dorado" ? <Dorado e={e} plan={plan} /> : <Titulo e={e} plan={plan} /> : null}
+      {sub ? plan.subtitulos === "palabra" ? <Palabra sub={sub} t={t} plan={plan} /> : <Subtitulo sub={sub} t={t} plan={plan} /> : null}
     </AbsoluteFill>
   );
 };

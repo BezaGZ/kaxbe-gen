@@ -5,7 +5,7 @@ import { Composition } from "remotion";
 import type { Plan } from "./tipos";
 import { Video } from "./Video";
 
-const vacio: Plan = { W: 1080, H: 1920, fps: 30, pro: false, acento: "#FFD23F", fondo: "#14161C", escenas: [] };
+const vacio: Plan = { W: 1080, H: 1920, fps: 30, pro: false, acento: "#FFD23F", fondo: "#14161C", subtitulos: "grupos", titulares: "etiqueta", escenas: [] };
 
 export const Raiz = () => (
   <Composition

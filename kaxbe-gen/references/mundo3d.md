@@ -36,6 +36,7 @@ export const Plaza = ({ dur }: { dur: number }) => (
 |---|---|
 | `luz` | `dia`, `atardecer`, `noche`, `interior`; o ajustada: `{...LUCES.noche, sol: [140, 30]}` (azimut: 0 del fondo, 90 de la derecha, 180 de atrás de la cámara) |
 | `camara` | Lista de tomas. `t` es cuándo **llega**. `viaje` limita lo que dura el movimiento; `giro` inclina; `foco` elige el punto nítido; `empuje` es el acercamiento lento mientras espera |
+| `sigue` | `(t) => [x, 0, 0]`: la cámara acompaña ese punto y las tomas se escriben alrededor de `[0, 0, 0]` |
 | `golpes` | Segundos en que la imagen se sacude |
 | `tinta` | Grosor de la línea: 1 normal, 0 sin línea |
 | `sombras` | `{centro, radio}` de la zona con sombra. Achícala en lugares pequeños |

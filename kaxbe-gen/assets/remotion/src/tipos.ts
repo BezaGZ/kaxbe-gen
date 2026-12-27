@@ -4,6 +4,8 @@ export type Escena = {
   golpes: number[]; // segundos, dentro de la escena, en que suena cada golpe
   narracion?: string;
   texto?: string;
+  texto_desde?: number; // segundo en que sale el rótulo
+  texto_hasta?: number;
   subs: Sub[];
   decision?: { a: string; b: string };
   transicion: "corte" | "fundido" | "deslizar" | "barrido";
@@ -29,5 +31,7 @@ export type Plan = {
   pro: boolean;
   acento: string;
   fondo: string;
+  subtitulos: "grupos" | "palabra";
+  titulares: "etiqueta" | "dorado";
   escenas: Escena[];
 };

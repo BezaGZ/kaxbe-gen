@@ -20,6 +20,8 @@ export { LUCES } from "./luz";
 export type { Luz } from "./luz";
 export { NOINK as SIN_TINTA } from "./tinta";
 export * from "./piezas";
+export * from "./muneco";
+export * from "./utileria";
 
 type Ambiente = { luz: Luz; tonos: Tonos };
 const Contexto = createContext<Ambiente | null>(null);
@@ -36,13 +38,22 @@ const haciaSol = ([az, el]: [number, number]) => {
   return new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e));
 };
 
+type Sigue = (t: number) => V3;
 type Final = { tinta: number; brillo: number; ligera: boolean };
 
-const Camara = ({ tomas, golpes }: { tomas: Toma[]; golpes: number[] }) => {
+/** La vista de este momento; con `sigue`, toda la cámara se mueve junto con ese punto. */
+const vistaDe = (tomas: Toma[], t: number, sigue?: Sigue) => {
+  const v = vistaEn(tomas, t);
+  if (!sigue) return v;
+  const d = sigue(t), mas = (p: V3): V3 => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
+  return { ...v, en: mas(v.en), mira: mas(v.mira), foco: mas(v.foco) };
+};
+
+const Camara = ({ tomas, golpes, sigue }: { tomas: Toma[]; golpes: number[]; sigue?: Sigue }) => {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const t = useT(), { fps } = useVideoConfig();
   useFrame(() => {
-    const v = vistaEn(tomas, t);
+    const v = vistaDe(tomas, t, sigue);
     camera.position.set(...v.en);
     camera.fov = v.lente;
     camera.up.set(0, 1, 0);
@@ -56,7 +67,7 @@ const Camara = ({ tomas, golpes }: { tomas: Toma[]; golpes: number[] }) => {
   return null;
 };
 
-const Acabado = ({ tomas, tinta, brillo, ligera }: Final & { tomas: Toma[] }) => {
+const Acabado = ({ tomas, tinta, brillo, ligera, sigue }: Final & { tomas: Toma[]; sigue?: Sigue }) => {
   const { gl, scene, camera, size } = useThree();
   const { luz, tonos } = useAmbiente();
   const t = useT();
@@ -92,7 +103,7 @@ const Acabado = ({ tomas, tinta, brillo, ligera }: Final & { tomas: Toma[] }) =>
         }
     });
     noInkFallback(scene);
-    const v = vistaEn(tomas, t);
+    const v = vistaDe(tomas, t, sigue);
     camera.getWorldDirection(frente);
     fx.lente.focus = Math.max(0.3, new THREE.Vector3(...v.foco).sub(camera.position).dot(frente));
     fx.lente.cInf = v.desenfoque;
@@ -163,6 +174,8 @@ export type MundoProps = {
   /** dia, atardecer, noche, interior, o una propia: {...LUCES.noche, sol: [20, 30]} */
   luz?: NombreLuz | Luz;
   camara: Toma[];
+  /** punto que la cámara acompaña: (t) => [x, 0, 0]. Las tomas se escriben entonces alrededor de [0, 0, 0] */
+  sigue?: Sigue;
   /** segundos en que algo pega y la cámara se sacude */
   golpes?: number[];
   /** grosor de la línea negra del escenario: 1 normal, 0 sin línea */
@@ -177,7 +190,7 @@ export type MundoProps = {
   calidad?: "auto" | "alta" | "ligera";
 };
 
-export const Mundo = ({ children, luz = "dia", camara, golpes = [], tinta = 1, brillo = 0.5, sombras = {}, cielo = true, calidad = "auto" }: MundoProps) => {
+export const Mundo = ({ children, luz = "dia", camara, sigue, golpes = [], tinta = 1, brillo = 0.5, sombras = {}, cielo = true, calidad = "auto" }: MundoProps) => {
   revisarTomas(camara);
   const { width, height } = useVideoConfig();
   const [soft] = useState(sinTarjetaGrafica);
@@ -192,11 +205,11 @@ export const Mundo = ({ children, luz = "dia", camara, golpes = [], tinta = 1, b
       <Contexto.Provider value={amb}>
         <fog attach="fog" args={[niebla, l.cerca, l.lejos]} />
         <color attach="background" args={[niebla]} />
-        <Camara tomas={camara} golpes={golpes} />
+        <Camara tomas={camara} golpes={golpes} sigue={sigue} />
         <Sol centro={sombras.centro ?? [0, 0, 0]} radio={sombras.radio ?? 14} />
         {cielo ? <Cielo /> : null}
         {children}
-        <Acabado tomas={camara} tinta={tinta} brillo={brillo} ligera={calidad === "ligera" || (calidad === "auto" && soft)} />
+        <Acabado tomas={camara} sigue={sigue} tinta={tinta} brillo={brillo} ligera={calidad === "ligera" || (calidad === "auto" && soft)} />
       </Contexto.Provider>
     </ThreeCanvas>
   );
