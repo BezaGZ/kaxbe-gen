@@ -7,7 +7,7 @@ videos/
   personajes/
     chepe/
       ficha.md         quién es, qué quiere, su gesto, su voz
-      muneco.json      su aspecto, si es un muñeco en 3D
+      muneco.json      su aspecto, si es un muñeco en 3D (animal.json si es un animal)
       foto.png         tres expresiones, para reconocerlo
       anteriores/      versiones de antes de un cambio
     foco/
@@ -35,13 +35,15 @@ python scripts/personajes.py guardar "Chepe" --quien "Hermano mayor, dramático 
 python scripts/personajes.py foto Chepe
 ```
 
-El aspecto usa las propiedades de `Muneco` (`munecos.md`); lo que hace en cada escena no se guarda. Para uno dibujado, pon su función en un archivo propio y usa `--dibujo foco.js`. Después llena lo que falte en `ficha.md` y enseña la foto.
+Un animal en 3D: `guardar "Pancho" --animal '{"tipo": "pato", "alto": 0.7}' --quien "Pato que escarba donde no debe"`.
+
+El aspecto usa las propiedades de `Muneco` (`munecos.md`) o de `Animal` (`animales.md`); lo que hace en cada escena no se guarda. Para uno dibujado, pon su función en un archivo propio y usa `--dibujo foco.js`. Después llena lo que falte en `ficha.md` y enseña la foto.
 
 Si ya existe, el script se detiene. Pregunta si quiere cambiarlo o si es otro personaje: con `--cambiar` se cambia para los videos nuevos, la versión anterior queda en `anteriores/` y los MP4 ya hechos no se tocan. Avísale que si vuelve a generar un video viejo, saldrá con el aspecto nuevo.
 
 ## Usar
 
-**Muñeco en 3D**: se importa con su nombre y `render.py` lo busca solo, subiendo desde la carpeta del plan.
+**Muñeco o animal en 3D**: se importa con su nombre y `render.py` lo busca solo, subiendo desde la carpeta del plan.
 
 ```tsx
 import { Cuarto, Mundo } from "../mundo3d";

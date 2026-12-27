@@ -12,6 +12,7 @@ You don't need to edit or install video software. You write in the chat and the 
 
 | You want | Write something like |
 |---|---|
+| **A story from one sentence** | "In this town we live on top of a dog." |
 | **Absurd bursts** | "Give me five absurd bursts with the same character." |
 | **A story in parts, with A or B** | "Make a horror story in parts where people choose A or B." |
 | **A story on a topic** | "Tell me in one minute what would happen if the Moon disappeared." |
@@ -57,7 +58,7 @@ Open a new chat and write:
 
 ### 4. Answer its questions
 
-They come together in one message, and "you decide" is a valid answer:
+They come together in one message, and "you decide" is a valid answer. If you already gave a story idea in one sentence, there are [three at most](#say-one-sentence-and-get-the-story); if not:
 
 - Vertical for social media, horizontal for desktop, or both?
 - How long should it be? It can be as long as the story needs.
@@ -100,6 +101,32 @@ A 30 to 45 second video where your logo is drawn with lines and guides, followed
 
 **5. Get the video.** Watch it with sound. If you don't like something, say the scene number: "in scene 4, change the sentence".
 
+## Say one sentence and get the story
+
+You don't need a plot. Give the idea in one line and the skill makes up the world, the characters, the secret and the ending.
+
+<p align="center"><img src="docs/img/premisa.jpg" alt="A town built on a giant dog asleep in the sea, its neighbours, a duck that digs and a plate that says Firulais" width="100%"></p>
+
+**1. Write:**
+
+> Use kaxbe-gen. In this town we live on top of a dog.
+
+**2. Answer what is missing.** Three questions at most, and "you decide" is a valid answer:
+
+- Who is the main character? One of yours, one you describe or one it suggests.
+- Which accent should the voice have? Neutral, from your country, Puerto Rican, Mexican, Argentine or from Spain.
+- One video, or a story in parts where people choose A or B?
+
+If your sentence already says it, it doesn't ask. For example: "With Chepe, a Puerto Rican voice and in parts: the owner of my house is a duck."
+
+**3. Approve the script and the scene images**, or ask for changes.
+
+**4. Get the video** and two ideas for part 2.
+
+**No idea yet?** Write "Use kaxbe-gen. Give me story ideas" and pick one of the six it suggests.
+
+Sentences that work: "we live inside…", "imagine you get home and there is…", "what would happen if…?", "your brother knocks on the door, but he is on the sofa".
+
 ## Tell a story with 3D puppets
 
 Full characters that talk, run, get scared, cry and hug, with a golden title and one subtitle word at a time. They work well for anecdotes and humor.
@@ -134,6 +161,8 @@ The skill uses **Puck**. There are two ways to get it:
 - **Automatic, in Claude Code:** create a key at [aistudio.google.com](https://aistudio.google.com) and save it on your computer as the environment variable `GEMINI_API_KEY`. **Never paste the key in the chat or in a file of this repository.**
 - **By hand, without a key:** the skill gives you the text, you generate it with Puck in AI Studio and upload the audio. The skill splits it across the scenes.
 
+If you want another accent, say so: the skill looks for a Google voice from that region. If there is none, it offers the closest one.
+
 Until you have Puck, it uses a temporary voice and tells you so.
 
 On the free tier, Google may use what you send to improve its products. Keep that in mind with internal manuals.
@@ -148,7 +177,7 @@ You choose how it should look and the skill picks what to make it with. Whatever
 |---|---|---|
 | Animated drawing | [GSAP](https://github.com/greensock/gsap-skills) and [LottieFiles](https://github.com/LottieFiles/motion-design-skill) | GSAP moves the character with anticipation, weight and bounce. LottieFiles teaches Claude how long each move lasts and when it slows down |
 | Character in a 3D world | [claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) and Three.js | Drawn characters inside a set with a moving camera, ink lines, shadows and a blurred background. It is the slowest one |
-| 3D puppets | Three.js and our own puppet | Full characters with hands, eyes, mouth and clothes that talk, run, cry and hug |
+| 3D puppets | Three.js and our own puppet | Full characters with hands, eyes, mouth and clothes that talk, run, cry and hug. Also dogs, cats, ducks, hens and frogs, as small as a pet or as big as a town |
 | Handmade | Our own filters | Ink wash, watercolor, manga, shadow puppets, cut paper, chalkboard and notebook. The same drawing in another material |
 | 3D object | [Three.js](https://github.com/CloudAI-X/threejs-skills) | Products and objects that spin, with light and shadows |
 | Letters and shapes, or a map | [Remotion](https://github.com/remotion-dev/skills) and GSAP | Animated text and maps. Remotion also assembles every video |

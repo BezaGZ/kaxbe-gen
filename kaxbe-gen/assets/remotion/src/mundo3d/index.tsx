@@ -20,7 +20,9 @@ export { LUCES } from "./luz";
 export type { Luz } from "./luz";
 export { NOINK as SIN_TINTA } from "./tinta";
 export * from "./piezas";
-export * from "./muneco";
+export { Muneco } from "./muneco";
+export type { Accion, Cara, Gesto, MunecoProps, Ropa } from "./muneco";
+export * from "./animales";
 export * from "./utileria";
 
 type Ambiente = { luz: Luz; tonos: Tonos };

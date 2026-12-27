@@ -2,7 +2,7 @@
 
 Personajes completos de pocas caras, con brazos, manos, ojos, boca, lágrimas y ropa, en lugares del mismo estilo. Giran la cabeza, corren, lloran y se abrazan. Van en una escena `remotion`.
 
-**Cuándo sí**: historias de humor contadas por un narrador, anécdotas, dramas exagerados, dos o tres personajes que reaccionan. **Cuándo no**: animales o criaturas (usa `mundo3d.md` con personaje dibujado), realismo, o cuando urge.
+**Cuándo sí**: historias de humor contadas por un narrador, anécdotas, dramas exagerados, dos o tres personajes que reaccionan. **Cuándo no**: realismo, o cuando urge. Mascotas, animales gigantes, casitas y letreros: `animales.md`.
 
 Si la persona trae un video de otro creador como ejemplo, toma el ritmo y el tipo de planos. Los personajes, el guion y los chistes son propios.
 

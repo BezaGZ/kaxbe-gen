@@ -12,6 +12,7 @@ No tienes que saber editar ni instalar programas de video. Tú escribes en el ch
 
 | Quieres | Escribe algo así |
 |---|---|
+| **Una historia con una sola frase** | "En este pueblo vivimos encima de un perro." |
 | **Ráfagas absurdas** | "Dame cinco ráfagas absurdas con el mismo personaje." |
 | **Historia por partes, con A o B** | "Hazme una historia de terror por partes, que la gente elija A o B." |
 | **Historia de un tema** | "Cuéntame en un minuto qué pasaría si la Luna desapareciera." |
@@ -57,7 +58,7 @@ Abre un chat nuevo y escribe:
 
 ### 4. Contesta sus preguntas
 
-Llegan juntas, en un solo mensaje, y puedes responder "tú decide":
+Llegan juntas, en un solo mensaje, y puedes responder "tú decide". Si ya diste la idea de una historia en una frase, son [tres como máximo](#di-una-frase-y-sale-la-historia); si no:
 
 - ¿Vertical para redes, horizontal para computadora, o los dos?
 - ¿Cuánto debe durar? Puede ser lo que la historia necesite.
@@ -100,6 +101,32 @@ Un video de 30 a 45 segundos en el que tu logotipo se dibuja con líneas y guía
 
 **5. Recibe el video.** Míralo con sonido. Si algo no te gusta, di el número de la escena: "en la 4, cambia la frase".
 
+## Di una frase y sale la historia
+
+No tienes que saber la trama. Di la idea en una línea y la skill inventa el mundo, los personajes, el secreto y el final.
+
+<p align="center"><img src="docs/img/premisa.jpg" alt="Un pueblo construido sobre un perro gigante dormido en el mar, sus vecinos, un pato que escarba y una placa que dice Firulais" width="100%"></p>
+
+**1. Escribe:**
+
+> Usa kaxbe-gen. En este pueblo vivimos encima de un perro.
+
+**2. Contesta lo que falte.** Son tres preguntas como máximo, y puedes decir "tú decide":
+
+- ¿Quién la protagoniza? Uno de tus personajes, uno que describas o uno que te proponga.
+- ¿Qué acento lleva la voz? Neutro, de tu país, boricua, mexicano, argentino o de España.
+- ¿Un solo video o por partes, con la gente eligiendo A o B?
+
+Si tu frase ya lo dice, no pregunta. Por ejemplo: "Con Chepe, voz de boricua y por partes: el dueño de mi casa es un pato".
+
+**3. Aprueba el guion y las imágenes de las escenas**, o pide cambios.
+
+**4. Recibe el video** y dos ideas para la parte 2.
+
+**¿No tienes idea?** Escribe "Usa kaxbe-gen. Dame ideas para historias" y escoge una de las seis que te propone.
+
+Frases que funcionan: "vivimos dentro de…", "imagínate que llegas a tu casa y hay…", "¿qué pasaría si…?", "tu hermano toca la puerta, pero está en el sofá".
+
 ## Cuenta una historia con muñecos en 3D
 
 Personajes completos que hablan, corren, se asustan, lloran y se abrazan, con título dorado y una palabra de subtítulo a la vez. Van bien con anécdotas y humor.
@@ -134,6 +161,8 @@ La skill usa **Puck**. Hay dos formas de tenerla:
 - **Automática, en Claude Code:** crea una clave en [aistudio.google.com](https://aistudio.google.com) y guárdala en tu equipo como variable de entorno `GEMINI_API_KEY`. **No pegues la clave en el chat ni en un archivo de este repositorio.**
 - **A mano, sin clave:** la skill te da el texto, lo generas con Puck en AI Studio y le subes el audio. Ella lo reparte entre las escenas.
 
+Si quieres otro acento, dilo: la skill busca una voz de Google de esa región. Si no hay, te ofrece la más cercana.
+
 Mientras no tengas Puck, usa una voz provisional y te lo avisa.
 
 En el nivel gratuito, Google puede usar lo que envías para mejorar sus productos. Tenlo en cuenta con manuales internos.
@@ -148,7 +177,7 @@ Tú eliges cómo quieres que se vea y la skill escoge con qué hacerlo. Lo que h
 |---|---|---|
 | Dibujo animado | [GSAP](https://github.com/greensock/gsap-skills) y [LottieFiles](https://github.com/LottieFiles/motion-design-skill) | GSAP mueve al personaje con impulso, peso y rebote. LottieFiles le enseña a Claude cuánto dura cada movimiento y cuándo frena |
 | Personaje en un mundo 3D | [claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) y Three.js | Personajes dibujados dentro de un escenario con cámara que se mueve, línea de tinta, sombras y fondo desenfocado. Es el que más tarda |
-| Muñecos en 3D | Three.js y un muñeco propio | Personajes completos con manos, ojos, boca y ropa, que hablan, corren, lloran y se abrazan |
+| Muñecos en 3D | Three.js y un muñeco propio | Personajes completos con manos, ojos, boca y ropa, que hablan, corren, lloran y se abrazan. También perros, gatos, patos, gallinas y ranas, del tamaño de una mascota o de un pueblo |
 | Hecho a mano | Filtros propios | Tinta china, acuarela, manga, teatro de sombras, papel recortado, pizarra y libreta. El mismo dibujo, con otro material |
 | Objeto en 3D | [Three.js](https://github.com/CloudAI-X/threejs-skills) | Productos y objetos que giran, con luz y sombras |
 | Letras y formas, o un mapa | [Remotion](https://github.com/remotion-dev/skills) y GSAP | Texto animado y mapas. Remotion además arma todos los videos |

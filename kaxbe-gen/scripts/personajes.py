@@ -5,7 +5,8 @@ Uso (la biblioteca es videos/personajes; cámbiala con --en):
   python personajes.py lista
   python personajes.py guardar "Chepe" --muneco '{"pelo": "tupe", "bigote": true, "ropa": {"tipo": "pijama", "color": "#3f86dd"}}' --quien "Hermano mayor, dramático"
   python personajes.py guardar "Foco" --dibujo videos/foco/personaje/foco.js --quien "Farol que le teme a la oscuridad"
-  python personajes.py foto Chepe                 saca foto.png con tres expresiones (solo muñecos)
+  python personajes.py guardar "Pancho" --animal '{"tipo": "pato", "alto": 0.7}' --quien "Pato que escarba donde no debe"
+  python personajes.py foto Chepe                 saca foto.png con tres expresiones (muñecos y animales 3D)
   python personajes.py traer Foco --a videos/otro/personaje     copia su dibujo a otro video
   python personajes.py exportar personajes.zip    para subirla en otro chat
   python personajes.py importar personajes.zip
@@ -20,6 +21,8 @@ PROPS = {"piel", "pelo", "colorPelo", "bigote", "barba", "lentes", "aretes", "ro
 ROPA = {"tipo", "color", "detalle", "pantalon", "zapatos"}
 PELOS = {"corto", "tupe", "rizos", "largo", "mono", "calvo", "gorra"}
 TIPOS_ROPA = {"pijama", "camiseta", "camisa", "vestido", "saco"}
+PROPS_ANIMAL = {"tipo", "alto", "color", "detalle", "collar", "semilla"}
+ANIMALES = {"perro", "gato", "pato", "gallina", "rana", "cubito"}
 DIBUJOS = {".js", ".ts", ".tsx", ".html", ".svg", ".png", ".jpg", ".webp"}
 FICHA = """# {nombre}
 
@@ -71,6 +74,18 @@ def revisar_muneco(m):
             salir(f"{k} es true o false")
 
 
+def revisar_animal(m):
+    if not isinstance(m, dict) or m.get("tipo") not in ANIMALES:
+        salir(f"--animal es un objeto JSON con tipo: {', '.join(sorted(ANIMALES))}")
+    if set(m) - PROPS_ANIMAL:
+        salir(f"no conozco {', '.join(sorted(set(m) - PROPS_ANIMAL))}. Aspecto: {sorted(PROPS_ANIMAL)}")
+    for k, v in m.items():
+        if k in ("color", "detalle", "collar") and not re.fullmatch(r"#[0-9a-fA-F]{6}", str(v)):
+            salir(f"{k} es un color como #3f86dd, no '{v}'")
+        if k in ("alto", "semilla") and (isinstance(v, bool) or not isinstance(v, (int, float)) or v <= 0):
+            salir(f"{k} es un número mayor que 0")
+
+
 def biblioteca(desde):
     """La carpeta personajes/ más cercana, subiendo desde la carpeta de un video. None si no hay."""
     d = Path(desde).resolve()
@@ -82,14 +97,19 @@ def biblioteca(desde):
 
 
 def modulo(bib):
-    """Código de "../personajes": un componente por muñeco guardado. Lo usa motor_remotion.py."""
-    sal, nombres = ['import { Muneco, type MunecoProps } from "./mundo3d";', 'type P = Partial<MunecoProps> & Pick<MunecoProps, "en">;'], []
+    """Código de "../personajes": un componente por muñeco o animal guardado. Lo usa motor_remotion.py."""
+    sal, nombres = ['import { Animal, type AnimalProps, Muneco, type MunecoProps } from "./mundo3d";', 'type P = Partial<MunecoProps> & Pick<MunecoProps, "en">;'], []
     for f in sorted(bib.glob("*/muneco.json")) if bib else []:
         m = json.loads(f.read_text(encoding="utf-8")); revisar_muneco(m)
         n = componente(f.parent.name); nombres.append(n)
         # La ropa se junta con la guardada: así una escena puede cambiar solo un color.
         sal.append(f"const _{n} = {json.dumps(m, ensure_ascii=False)} as Partial<MunecoProps>;\n"
                    f"export const {n} = (p: P) => <Muneco {{..._{n}}} {{...p}} ropa={{{{ ..._{n}.ropa, ...p.ropa }}}} />;")
+    for f in sorted(bib.glob("*/animal.json")) if bib else []:
+        m = json.loads(f.read_text(encoding="utf-8")); revisar_animal(m)
+        n = componente(f.parent.name); nombres.append(n)
+        sal.append(f"const _{n} = {json.dumps(m, ensure_ascii=False)} as Pick<AnimalProps, \"tipo\">;\n"
+                   f"export const {n} = (p: Partial<AnimalProps> & Pick<AnimalProps, \"en\">) => <Animal {{..._{n}}} {{...p}} />;")
     return "\n".join(sal) + "\n", nombres
 
 
@@ -100,20 +120,23 @@ def respaldo(f):
 
 
 def cmd_guardar(a, bib):
-    if not (a.muneco or a.dibujo):
-        salir("di cómo es: --muneco con su aspecto en JSON o --dibujo con su archivo")
+    if not (a.muneco or a.animal or a.dibujo) or (a.muneco and a.animal):
+        salir("di cómo es: --muneco o --animal con su aspecto en JSON, o --dibujo con su archivo")
     d = bib / clave(a.nombre)
     if d.exists() and not a.cambiar:
         salir(f"{a.nombre} ya está guardado en {d}. Para cambiarlo usa --cambiar; para otro personaje, otro nombre")
-    m = None
-    if a.muneco:
+    m, tipo = None, "muneco" if a.muneco else "animal"
+    if a.muneco or a.animal:
         try:
-            m = json.loads(a.muneco)
+            m = json.loads(a.muneco or a.animal)
         except json.JSONDecodeError as ex:
-            salir(f"--muneco no es JSON válido: {ex}")
-        revisar_muneco(m)
-        # Cada muñeco parpadea y respira a su propio ritmo.
+            salir(f"--{tipo} no es JSON válido: {ex}")
+        (revisar_muneco if a.muneco else revisar_animal)(m)
+        # Cada uno parpadea y respira a su propio ritmo.
         m.setdefault("semilla", 1 + sum(map(ord, d.name)) % 97)
+        otro = d / ("animal.json" if a.muneco else "muneco.json")
+        if otro.exists():
+            salir(f"{a.nombre} es de otro tipo ({otro.name}). Guarda este con otro nombre")
     arch = [Path(x) for x in a.dibujo or []]
     for f in arch:
         if not f.is_file():
@@ -122,8 +145,8 @@ def cmd_guardar(a, bib):
             salir(f"{f.name}: el dibujo debe ser {', '.join(sorted(DIBUJOS))}")
     d.mkdir(parents=True, exist_ok=True)
     if m is not None:
-        respaldo(d / "muneco.json")
-        (d / "muneco.json").write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        respaldo(d / f"{tipo}.json")
+        (d / f"{tipo}.json").write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for f in arch:
         if f.resolve() != (d / f.name).resolve():
             respaldo(d / f.name); shutil.copy(f, d)
@@ -146,7 +169,7 @@ def cmd_lista(a, bib):
         t, d = f.read_text(encoding="utf-8"), f.parent
         nombre = (re.search(r"^# (.+)$", t, re.M) or [0, d.name])[1]
         quien = (re.search(r"^Quién es:[ \t]*(.*)$", t, re.M) or [0, ""])[1]
-        tiene = [f"muñeco <{componente(d.name)}>"] if (d / "muneco.json").exists() else []
+        tiene = [f"muñeco <{componente(d.name)}>"] if (d / "muneco.json").exists() else [f"animal <{componente(d.name)}>"] if (d / "animal.json").exists() else []
         tiene += [x.name for x in sorted(d.iterdir()) if x.suffix.lower() in DIBUJOS and x.name != "foto.png"]
         print(f"{nombre}: {quien or 'sin descripción'} ({', '.join(tiene) or 'solo ficha'}{', con foto' if (d / 'foto.png').exists() else ''})")
 
@@ -162,7 +185,7 @@ def cmd_traer(a, bib):
     d, a_ = buscar(bib, a.nombre), Path(a.a)
     fs = [f for f in d.iterdir() if f.suffix.lower() in DIBUJOS and f.name != "foto.png"]
     if not fs:
-        salir(f"{a.nombre} es un muñeco 3D: no se copia, se importa de \"../personajes\"")
+        salir(f"{a.nombre} es un personaje 3D: no se copia, se importa de \"../personajes\"")
     ya = [f.name for f in fs if (a_ / f.name).exists()]
     if ya:
         salir(f"en {a_} ya existe {', '.join(ya)}")
@@ -174,9 +197,12 @@ def cmd_traer(a, bib):
 def cmd_foto(a, bib):
     import motor_remotion
     d = buscar(bib, a.nombre)
-    if not (d / "muneco.json").exists():
-        salir(f"{a.nombre} no es un muñeco 3D")
-    n = componente(d.name)
+    animal = (d / "animal.json").exists()
+    if not animal and not (d / "muneco.json").exists():
+        salir(f"{a.nombre} no es un muñeco ni un animal 3D")
+    n, alto = componente(d.name), ""
+    if animal:
+        alto = " alto={1.5}"  # del tamaño de la foto, mida lo que mida
     with tempfile.TemporaryDirectory() as t:
         t = Path(t)
         shutil.copytree(d, t / "personajes" / d.name)
@@ -185,9 +211,9 @@ import {{ {n} }} from "../personajes";
 export const Foto = () => (
   <Mundo luz="cuarto" tinta={{0}} camara={{[{{ t: 0, en: [0, 1.2, 6.2], mira: [0, 1.02, 0], lente: 25 }}]}} sombras={{{{ radio: 3 }}}}>
     <mesh rotation={{[-Math.PI / 2, 0, 0]}} receiveShadow><planeGeometry args={{[60, 60]}} /><meshLambertMaterial color="#8d72c4" /></mesh>
-    <{n} en={{[-1.15, 0, 0]}} giro={{12}} gestos={{[{{ t: 0, hace: "quieto", cara: "normal" }}]}} />
-    <{n} en={{[0, 0, 0]}} gestos={{[{{ t: 0, hace: "asustarse", cara: "susto" }}]}} />
-    <{n} en={{[1.15, 0, 0]}} giro={{-12}} gestos={{[{{ t: 0, hace: "saludar", cara: "risa" }}]}} />
+    <{n}{alto} en={{[-1.15, 0, 0]}} giro={{12}} gestos={{[{{ t: 0, hace: "quieto", cara: "normal" }}]}} />
+    <{n}{alto} en={{[0, 0, 0]}} gestos={{[{{ t: 0, hace: "{'quieto' if animal else 'asustarse'}", cara: "susto" }}]}} />
+    <{n}{alto} en={{[1.15, 0, 0]}} giro={{-12}} gestos={{[{{ t: 0, hace: "{'sentarse' if animal else 'saludar'}", cara: "{'feliz' if animal else 'risa'}" }}]}} />
   </Mundo>
 );
 ''', encoding="utf-8")
@@ -239,7 +265,7 @@ def main():
             c.add_argument(p)
         return c
     g = orden("guardar", "nombre")
-    g.add_argument("--muneco"); g.add_argument("--dibujo", nargs="+"); g.add_argument("--quien"); g.add_argument("--cambiar", action="store_true")
+    g.add_argument("--muneco"); g.add_argument("--animal"); g.add_argument("--dibujo", nargs="+"); g.add_argument("--quien"); g.add_argument("--cambiar", action="store_true")
     orden("lista"); orden("foto", "nombre"); orden("exportar", "archivo"); orden("importar", "archivo")
     orden("traer", "nombre").add_argument("--a", required=True)
     a = ap.parse_args()

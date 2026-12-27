@@ -11,6 +11,16 @@ La voz por defecto es **Puck** (alegre y ágil), una de las voces de Google Gemi
 
 Usa la misma voz en toda la serie: es parte del personaje.
 
+## Acento
+
+Si la historia pide un acento (boricua, mexicano, argentino, de España), van dos cosas juntas: **la voz** y **las palabras**. Google recomienda elegir una voz de esa región en vez de pedirle el acento a Puck en el estilo, porque así se le va y se le viene.
+
+- **Con clave**: `python scripts/voces.py` enseña qué acentos del español hay hoy, y `python scripts/voces.py "puerto rico"` las voces que lo tienen. Pon la que elijas en `voz.nombre`; el estilo sigue en `voz.estilo`.
+- **Sin clave**: en AI Studio la persona busca la voz por acento en la biblioteca. Si no aparece, la puede crear ahí con *Voice design*, describiendo edad, acento y carácter.
+- **Si no hay una de ese acento**, dilo y ofrece la más cercana. No la presentes como boricua si no lo es.
+
+Escribe la narración con palabras de ese lugar, pocas y naturales. Haz primero una sola frase de prueba y que la persona la oiga antes de generar todo. Guarda la voz elegida en `perfil.md` y en la ficha del personaje.
+
 ## Con clave de Google (automático)
 
 Requiere la variable de entorno `GEMINI_API_KEY`, que se crea en aistudio.google.com. Pide que la guarden en la configuración del entorno. No pidas que la peguen en el chat ni la escribas en `plan.json`.

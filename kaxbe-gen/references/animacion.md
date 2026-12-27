@@ -8,7 +8,7 @@ Lee esto antes de dibujar. Elige el estilo con la respuesta de la persona y abre
 |---|---|---|---|
 | **Dibujo animado** | `animacion` | HTML/SVG con GSAP y `gestos.js` | `escenas.md` (opción A) y `skills/lottiefiles/motion-design.md` |
 | **Personaje dibujado en un mundo 3D** | `remotion` | `mundo3d`, sobre Three.js | `mundo3d.md` |
-| **Muñecos en 3D** | `remotion` | `mundo3d` con `Muneco`, sobre Three.js | `munecos.md` |
+| **Muñecos en 3D**, con animales y pueblos | `remotion` | `mundo3d` con `Muneco` y `Animal`, sobre Three.js | `munecos.md` y `animales.md` |
 | **Hecho a mano** (tinta, acuarela, manga, sombras, recorte, pizarra, libreta) | `animacion` | HTML/SVG con `estilos.js` | `estilos.md` |
 | **Producto u objeto en 3D** | `remotion` | Three.js | `skills/threejs/react-three-fiber.md`, `lighting.md` y `materials.md` |
 | **Letras y formas en movimiento** | `remotion` | Remotion con GSAP | `skills/gsap/timeline.md` y `plugins.md` (SplitText, MorphSVG) |

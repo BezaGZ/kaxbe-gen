@@ -1,4 +1,4 @@
-// Utilería de pocas caras para escenas con muñecos: un cuarto, sus muebles y un parque.
+// Utilería de pocas caras: un cuarto con sus muebles, un parque y un pueblo de juguete.
 import { useMemo } from "react";
 import * as THREE from "three";
 import type { V3 } from "./camara";
@@ -139,5 +139,69 @@ export const Puerta = ({ en, giro = 0, abre = 0, color = "#c9573f", marco = "#f0
       {[0.6, 1.5].map((y) => <Caja key={y} en={[0.45, y, 0.035]} m={[0.6, 0.62, 0.02]} color={`#${new THREE.Color(color).multiplyScalar(0.8).getHexString()}`} />)}
       <mesh position={[0.8, 1, 0.07]}><icosahedronGeometry args={[0.04, 1]} /><meshLambertMaterial color="#f2c14e" flatShading /></mesh>
     </group>
+  </group>
+);
+
+const oscuro = (color: string, k: number) => `#${new THREE.Color(color).multiplyScalar(k).getHexString()}`;
+/** Casita de juguete, para armar pueblos. El frente da a +z. `luz` 0 a 1 enciende las ventanas. */
+export const Casita = ({ en, giro = 0, ancho = 3, alto = 2.6, fondo = 2.8, pared = "#f3d9a4", techo = "#d9573f", puerta = "#7a4d35", luz = 0, chimenea = true }: { en: V3; giro?: number; ancho?: number; alto?: number; fondo?: number; pared?: string; techo?: string; puerta?: string; luz?: number; chimenea?: boolean }) => {
+  const cumbre = ancho * 0.42, g = useMemo(() => {
+    const f = new THREE.Shape(); f.moveTo(-ancho / 2, 0); f.lineTo(ancho / 2, 0); f.lineTo(0, cumbre); f.closePath();
+    const e = new THREE.ExtrudeGeometry(f, { depth: fondo, bevelEnabled: false }); e.translate(0, 0, -fondo / 2); return e;
+  }, [ancho, fondo, cumbre]);
+  const a = Math.atan2(cumbre, ancho / 2), l = Math.hypot(cumbre, ancho / 2) + 0.28, vidrio: V3 | string = luz > 0.02 ? [1.7 * luz, 1.25 * luz, 0.6 * luz] : "#8fd0e8";
+  return (
+    <group position={en} rotation={[0, (giro * Math.PI) / 180, 0]}>
+      <Caja en={[0, alto / 2, 0]} m={[ancho, alto, fondo]} color={pared} />
+      <mesh geometry={g} position={[0, alto, 0]} castShadow receiveShadow><meshLambertMaterial color={pared} flatShading /></mesh>
+      {[-1, 1].map((s) => <Caja key={s} en={[s * (ancho / 4 + 0.09), alto + cumbre / 2 + 0.02, 0]} m={[l, 0.16, fondo + 0.5]} giro={[0, 0, -s * a]} color={techo} />)}
+      {chimenea ? <Caja en={[ancho * 0.27, alto + cumbre * 0.85, -fondo * 0.2]} m={[0.34, cumbre * 0.9, 0.34]} color={oscuro(techo, 0.75)} /> : null}
+      <Caja en={[-ancho * 0.2, 0.85, fondo / 2 + 0.03]} m={[0.86, 1.7, 0.08]} color={puerta} />
+      <Luz en={[-ancho * 0.2 + 0.28, 0.85, fondo / 2 + 0.1]} r={0.05} color={[0.95, 0.72, 0.25]} />
+      {[[ancho * 0.22, alto * 0.56, fondo / 2, 0], [ancho / 2, alto * 0.56, 0, Math.PI / 2], [-ancho / 2, alto * 0.56, 0, -Math.PI / 2]].map(([x, y, z, r], i) => (
+        <group key={i} position={[x, y, z]} rotation={[0, r, 0]}>
+          <Caja en={[0, 0, 0.02]} m={[0.94, 0.94, 0.07]} color="#fff6ea" />
+          <mesh position={[0, 0, 0.062]}><planeGeometry args={[0.74, 0.74]} /><meshBasicMaterial color={vidrio} /></mesh>
+          <Caja en={[0, 0, 0.07]} m={[0.06, 0.78, 0.03]} color="#fff6ea" /><Caja en={[0, 0, 0.07]} m={[0.78, 0.06, 0.03]} color="#fff6ea" />
+        </group>
+      ))}
+    </group>
+  );
+};
+
+/** Letras sobre una lámina transparente. `lineas`: texto, o [texto, tamaño] (1 llena el alto). Solo letras del sistema. */
+export const Letras = ({ lineas, medida, color = "#2a1d18", en = [0, 0, 0] }: { lineas: (string | [string, number])[]; medida: [number, number]; color?: string; en?: V3 }) => {
+  const map = useMemo(() => {
+    const cv = document.createElement("canvas"), H = 512, W = Math.round((H * medida[0]) / medida[1]); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d") as CanvasRenderingContext2D; g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "middle";
+    const l = lineas.map((x) => (typeof x === "string" ? ([x, 1 / lineas.length] as [string, number]) : x)), suma = l.reduce((k, x) => k + x[1], 0);
+    let y = (H * (1 - suma)) / 2;
+    for (const [texto, k] of l) {
+      let px = H * k * 0.78; g.font = `900 ${px}px Arial, Helvetica, sans-serif`;
+      px *= Math.min(1, (W * 0.92) / g.measureText(texto).width); g.font = `900 ${px}px Arial, Helvetica, sans-serif`;
+      g.fillText(texto, W / 2, y + (H * k) / 2); y += H * k;
+    }
+    const m = new THREE.CanvasTexture(cv); m.colorSpace = THREE.SRGBColorSpace; m.anisotropy = 8; return m;
+  }, [JSON.stringify(lineas), medida[0], medida[1], color]);
+  return <mesh position={en}><planeGeometry args={medida} /><meshLambertMaterial map={map} transparent depthWrite={false} /></mesh>;
+};
+
+/** Letrero de madera con uno o dos postes. */
+export const Cartel = ({ en, giro = 0, lineas, medida = [1.7, 0.95], alto = 1.9, color = "#e9c48a", tinta = "#4a2a1c" }: { en: V3; giro?: number; lineas: (string | [string, number])[]; medida?: [number, number]; alto?: number; color?: string; tinta?: string }) => (
+  <group position={en} rotation={[0, (giro * Math.PI) / 180, 0]}>
+    {(medida[0] > 1.3 ? [-medida[0] * 0.34, medida[0] * 0.34] : [0]).map((x) => <Caja key={x} en={[x, alto / 2 - 0.05, -0.06]} m={[0.1, alto, 0.1]} color="#7a4d35" />)}
+    <Caja en={[0, alto - medida[1] / 2, 0]} m={[medida[0], medida[1], 0.08]} color={color} />
+    <Letras lineas={lineas} medida={[medida[0] * 0.94, medida[1] * 0.88]} color={tinta} en={[0, alto - medida[1] / 2, 0.046]} />
+  </group>
+);
+
+/** Sillón de dos plazas. El asiento queda a 0.45 m. */
+export const Sillon = ({ en, giro = 0, color = "#3fa59a", cojin = "#f2c14e" }: { en: V3; giro?: number; color?: string; cojin?: string }) => (
+  <group position={en} rotation={[0, (giro * Math.PI) / 180, 0]}>
+    <Caja en={[0, 0.2, 0]} m={[1.9, 0.26, 0.85]} color={oscuro(color, 0.8)} />
+    {[-0.4, 0.4].map((x) => <Caja key={x} en={[x, 0.38, 0.03]} m={[0.78, 0.15, 0.8]} color={color} />)}
+    <Caja en={[0, 0.68, -0.36]} m={[1.9, 0.75, 0.22]} color={color} giro={[-0.08, 0, 0]} />
+    {[-0.92, 0.92].map((x) => <Caja key={x} en={[x, 0.4, 0.02]} m={[0.2, 0.52, 0.88]} color={oscuro(color, 0.92)} />)}
+    <Caja en={[-0.6, 0.62, -0.13]} m={[0.36, 0.36, 0.13]} color={cojin} giro={[-0.25, 0.2, 0.1]} />
   </group>
 );

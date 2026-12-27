@@ -58,10 +58,10 @@ type Pose = {
 };
 type Gesta = { cejaAlto: number; cejaAng: number; parpado: number; abajo: number; ojo: number; boca: number; curva: number; ancho: number; dientes: number; lagrimas: number; rubor: number };
 
-const D = Math.PI / 180, s = Math.sin, c = Math.cos;
-const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const paso = (x: number) => { const k = cl(x); return k * k * (3 - 2 * k); };
-const llega = (x: number) => { const k = cl(x); return k >= 1 ? 1 : 1 - Math.pow(2, -9 * k) * c(k * 7.5); }; // llega con un rebote corto
+export const D = Math.PI / 180, s = Math.sin, c = Math.cos;
+export const cl = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const paso = (x: number) => { const k = cl(x); return k * k * (3 - 2 * k); };
+export const llega = (x: number) => { const k = cl(x); return k >= 1 ? 1 : 1 - Math.pow(2, -9 * k) * c(k * 7.5); }; // llega con un rebote corto
 const mezcla = <T,>(a: T, b: T, k: number): T => {
   if (typeof a === "number") return (a + ((b as number) - a) * k) as T;
   if (Array.isArray(a)) return a.map((x, i) => mezcla(x, (b as unknown[])[i], k)) as T;
@@ -159,7 +159,7 @@ const CARAS: Record<Cara, Partial<Gesta>> = {
 const CARA0: Gesta = { cejaAlto: 0, cejaAng: 0, parpado: 0.08, abajo: 0, ojo: 1, boca: 0, curva: 0.006, ancho: 0.85, dientes: 0, lagrimas: 0, rubor: 0 };
 
 /** Recorre la lista de gestos y mezcla cada uno con el anterior. */
-const mezclarEnTiempo = <T,>(lista: { t: number; tarda?: number }[], t: number, valor: (i: number) => T, dura: number, curva: (x: number) => number): T => {
+export const mezclarEnTiempo = <T,>(lista: { t: number; tarda?: number }[], t: number, valor: (i: number) => T, dura: number, curva: (x: number) => number): T => {
   let v = valor(0);
   for (let i = 1; i < lista.length && lista[i].t <= t; i++) v = mezcla(v, valor(i), curva((t - lista[i].t) / (lista[i].tarda ?? dura)));
   return v;
@@ -169,17 +169,17 @@ const mezclarEnTiempo = <T,>(lista: { t: number; tarda?: number }[], t: number, 
 const Y = new THREE.Vector3(0, 1, 0), v = (p: P3) => new THREE.Vector3(...p);
 type Mat = { color: string };
 const Piel = ({ color }: Mat) => <meshLambertMaterial color={color} flatShading />;
-const Tubo = ({ a, b, r, R, color, lados = 7 }: { a: THREE.Vector3; b: THREE.Vector3; r: number; R: number; color: string; lados?: number }) => {
+export const Tubo = ({ a, b, r, R, color, lados = 7 }: { a: THREE.Vector3; b: THREE.Vector3; r: number; R: number; color: string; lados?: number }) => {
   const d = b.clone().sub(a), largo = Math.max(1e-4, d.length());
   const q = new THREE.Quaternion().setFromUnitVectors(Y, d.clone().normalize());
   const g = useMemo(() => new THREE.CylinderGeometry(R, r, 1, lados), [r, R, lados]);
   return <mesh geometry={g} position={a.clone().addScaledVector(d, 0.5)} quaternion={q} scale={[1, largo, 1]} castShadow receiveShadow><Piel color={color} /></mesh>;
 };
-const Bola = ({ en, r, color, detalle = 1 }: { en: THREE.Vector3 | P3; r: number | P3; color: string; detalle?: number }) => (
+export const Bola = ({ en, r, color, detalle = 1 }: { en: THREE.Vector3 | P3; r: number | P3; color: string; detalle?: number }) => (
   <mesh position={en} scale={r} castShadow receiveShadow><icosahedronGeometry args={[1, detalle]} /><Piel color={color} /></mesh>
 );
 /** codo o rodilla: dos huesos de largo fijo que alcanzan un punto, doblando hacia `polo` */
-const doblar = (a: THREE.Vector3, meta: THREE.Vector3, l1: number, l2: number, polo: THREE.Vector3) => {
+export const doblar = (a: THREE.Vector3, meta: THREE.Vector3, l1: number, l2: number, polo: THREE.Vector3) => {
   const d = meta.clone().sub(a), dist = cl(d.length(), 0.05, (l1 + l2) * 0.998);
   d.normalize();
   const fin = a.clone().addScaledVector(d, dist);
@@ -322,7 +322,7 @@ const Pelo = ({ tipo, color }: { tipo: NonNullable<MunecoProps["pelo"]>; color: 
   );
 };
 
-const oscurecer = (color: string, k: number) => `#${new THREE.Color(color).multiplyScalar(k).getHexString()}`;
+export const oscurecer = (color: string, k: number) => `#${new THREE.Color(color).multiplyScalar(k).getHexString()}`;
 
 /** Muñeco completo. Se maneja con `gestos`: una lista de qué hace y qué cara pone en cada segundo. */
 export const Muneco = (props: MunecoProps) => {

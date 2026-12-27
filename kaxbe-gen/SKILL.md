@@ -1,6 +1,6 @@
 ---
 name: kaxbe-gen
-description: Crea videos con guion, personaje, voz, animación, subtítulos y música, y entrega el MP4. Úsala siempre que pidan un video, reel, short o TikTok, una historia animada, ráfagas de historias absurdas, una serie por partes donde el público elige A o B, historias de un tema (terror, historia, ¿qué pasaría si?), un anuncio o comercial de un producto, negocio o promoción, la presentación de una marca o la animación de un logotipo, un personaje para videos, animación 3D, ganchos o prompts para Kling, Veo o Runway. Úsala también para convertir un manual, PDF o documentación de un sistema en videos didácticos o tutoriales, aunque solo pidan "explicar el sistema en videos". No es para editar grabaciones largas ni para hacer diapositivas.
+description: Crea videos con guion, personaje, voz, animación, subtítulos y música, y entrega el MP4. Úsala siempre que pidan un video, reel, short o TikTok, una historia animada, una historia a partir de una sola frase o premisa absurda ("en este pueblo vivimos encima de un perro", "imagínate que…"), ráfagas de historias absurdas, una serie por partes donde el público elige A o B, historias de un tema (terror, historia, ¿qué pasaría si?), un anuncio o comercial de un producto, negocio o promoción, la presentación de una marca o la animación de un logotipo, un personaje para videos, animación 3D, ganchos o prompts para Kling, Veo o Runway. Úsala también para convertir un manual, PDF o documentación de un sistema en videos didácticos o tutoriales, aunque solo pidan "explicar el sistema en videos". No es para editar grabaciones largas ni para hacer diapositivas.
 ---
 
 # kaxbe-gen
@@ -8,6 +8,10 @@ description: Crea videos con guion, personaje, voz, animación, subtítulos y m�
 Generador de videos de Kaxbe. Convierte una idea o un manual en videos terminados. La persona describe lo que quiere; tú haces lo técnico sin pedirle que instale, configure ni elija herramientas. El orden importa: primero el guion, después las imágenes y al final el render. Corregir una frase cuesta segundos; rehacer clips cuesta créditos.
 
 ## 0. Pregunta antes de empezar
+
+**Si es una historia y ya trae una premisa**, aunque sea una frase ("en este pueblo vivimos encima de un perro"), no uses las preguntas de abajo. Lee `references/premisa.md`: pregunta máximo tres cosas (quién la protagoniza, el acento de la voz, un video o por partes) y solo las que falten, elige tú lo demás y hazla hasta el final. Si pide ideas o no trae ninguna, esa misma guía dice cómo proponerlas.
+
+En los demás casos:
 
 Quien usa esta skill puede no saber qué hace falta para un video. Pregúntalo tú, **una sola vez y en un solo mensaje**, con opciones para responder rápido ("1 vertical, 2 un minuto, 3 no tengo"). Si hay una herramienta para preguntar con botones, úsala.
 
@@ -22,7 +26,7 @@ Quien usa esta skill puede no saber qué hace falta para un video. Pregúntalo t
 4. **¿Cómo quieres que se vea y se mueva?** Ofrece solo los estilos que le van a su video, con la recomendada primero:
    - *Dibujo animado con personaje* (recomendado en historias)
    - *Personaje dibujado dentro de un mundo en 3D*, con cámara que se mueve: el más vistoso y el que más tarda
-   - *Muñecos en 3D*: personajes completos que corren, lloran y se abrazan, con lugares en 3D (recomendado en historias de humor con narrador). También tarda
+   - *Muñecos en 3D*: personajes y animales completos que corren, lloran y se abrazan, con lugares en 3D (recomendado en historias de humor con narrador). También tarda
    - *Hecho a mano*. En historias: tinta china, acuarela, manga, teatro de sombras o papel recortado. En didácticos: pizarra con tiza o libreta con plumón. Ofrece los dos que mejor vayan con el tema, no los siete
    - *Producto u objeto en 3D, girando con luz de comercial*
    - *Letras y formas en movimiento*
@@ -55,6 +59,8 @@ Guarda en `videos/perfil.md` lo estable: dónde publica, voz, colores, estilo y 
 
 ### Si pregunta qué puede pedir
 
+- "En este pueblo vivimos encima de un perro." Con eso basta: tú haces el resto.
+- "Dame ideas para historias." Le propones seis frases y escoge.
 - "Hazme una historia de terror por partes, que la gente elija A o B."
 - "Dame cinco ráfagas absurdas con el mismo personaje."
 - "Cuéntame con muñecos en 3D la vez que se fue el internet."
@@ -68,6 +74,7 @@ Guarda en `videos/perfil.md` lo estable: dónde publica, voz, colores, estilo y 
 
 | Piden | Formato | Lee |
 |---|---|---|
+| Una premisa en una frase: "vivimos encima de…", "imagínate que…", "¿qué pasaría si…?" | `tema`, o `partes` si eligen A o B | `references/premisa.md` |
 | Historias cortas sin sentido, humor absurdo, muchas de una vez | `rafaga` | `references/rafagas.md` |
 | Parte 1, parte 2, el público decide A o B | `partes` | `references/partes.md` |
 | Historias de un tema: terror, historia, ciencia, reflexión | `tema` | `references/tema.md` |
@@ -75,9 +82,9 @@ Guarda en `videos/perfil.md` lo estable: dónde publica, voz, colores, estilo y 
 | Vender o dar a conocer un producto, negocio o promoción | `anuncio` | `references/anuncio.md` |
 | Presentar una marca, estrenar o animar un logotipo, video de portafolio | `marca` | `references/marca.md` |
 
-Lee solo el archivo del formato elegido. Para los tres primeros, que son historias, lee también `references/personaje.md` y **antes que nada `references/historias.md`**: tiene las carpetas de la serie y los pasos del guion. Si el video lleva personajes, de cualquier formato, lee `references/mis-personajes.md`: ahí se guardan con su nombre para repetirlos en otros videos. Las creas y las lees tú; `scripts/serie.py estado` te dice qué paso sigue. Si el pedido no aclara el formato, elige el más probable y dilo en una línea.
+Lee solo el archivo del formato elegido. Para los cuatro primeros, que son historias, lee también `references/personaje.md` y **antes que nada `references/historias.md`**: tiene las carpetas de la serie y los pasos del guion. Si el video lleva personajes, de cualquier formato, lee `references/mis-personajes.md`: ahí se guardan con su nombre para repetirlos en otros videos. Las creas y las lees tú; `scripts/serie.py estado` te dice qué paso sigue. Si el pedido no aclara el formato, elige el más probable y dilo en una línea.
 
-Los tres primeros buscan entretener y retener. El didáctico busca que alguien pueda hacer algo después de verlo: ahí no uses ganchos exagerados, subtítulos de colores ni música. El anuncio busca una sola acción y no afirma nada que la persona no haya confirmado. La presentación de marca busca que la recuerden: el logotipo se construye y los cortes van con la música.
+Los cuatro primeros buscan entretener y retener. El didáctico busca que alguien pueda hacer algo después de verlo: ahí no uses ganchos exagerados, subtítulos de colores ni música. El anuncio busca una sola acción y no afirma nada que la persona no haya confirmado. La presentación de marca busca que la recuerden: el logotipo se construye y los cortes van con la música.
 
 ## 2. Escribe el guion y enséñalo
 
@@ -88,6 +95,7 @@ La duración la decide la historia o la tarea, no una cifra fija. Si la persona 
 | Formato | Punto de partida |
 |---|---|
 | Ráfaga | 12 a 30 s |
+| Historia de una frase | 60 a 100 s |
 | Historia por partes o de un tema | 25 a 50 s; de 1 a 3 min o más si la historia lo pide |
 | Didáctico | 60 a 180 s por tarea; divide lo que pase de 6 min |
 | Anuncio | 15 a 30 s |
@@ -128,7 +136,7 @@ Una escena sin nada de esto sale como tarjeta de storyboard. Úsalo para aprobar
 
 ## 4. Pon la voz
 
-La voz por defecto es **Puck**, de Google Gemini. Lee `references/voz.md`: explica cómo generarla con clave, cómo hacerlo descargando el audio de Google AI Studio y qué usar mientras tanto.
+La voz por defecto es **Puck**, de Google Gemini. Lee `references/voz.md`: explica cómo generarla con clave, cómo hacerlo descargando el audio de Google AI Studio y qué usar mientras tanto. Si la historia pide un acento, ahí está cómo elegir la voz.
 
 ## 5. Arma el plan y genera
 
@@ -191,7 +199,7 @@ python scripts/render.py videos/foco/parte-1/plan.json -o videos/foco/parte-1/vi
 
 `render.py` usa Remotion para títulos, subtítulos por palabra, cajas A/B, transiciones, capturas y terminal. Se instala solo la primera vez, fuera de la carpeta de la persona. No le hables de esto salvo que pregunte o falle.
 
-- **Tarda**: 4 o 5 segundos por cada segundo de video, más un minuto la primera vez. Da al comando el tiempo máximo y, si el video pasa de un minuto y medio, córrelo en segundo plano. Un mundo en 3D tarda más: `references/mundo3d.md` y `references/munecos.md`.
+- **Tarda**: 4 o 5 segundos por cada segundo de video, más un minuto la primera vez. Da al comando el tiempo máximo y, si el video pasa de un minuto y medio, córrelo en segundo plano. Un mundo en 3D tarda más: `references/mundo3d.md`, `references/munecos.md` y `references/animales.md`.
 - **Para probar ritmo y guion**, pon `"motor": "sencillo"`: tarda segundos y se ve más plano. Quítalo para la versión final.
 - **Si no se puede instalar**, usa solo el motor sencillo y lo avisa. Entrega igual y dilo en una línea. Las escenas `animacion` necesitan de todos modos Node y un navegador (con Playwright en ese motor), y las `remotion` y `lottie` no salen. Si faltan, el script se detiene y dice qué instalar.
 - **Manim y HyperFrames** también se instalan solos, solo si el plan los usa. Si a Manim le falta algo del sistema, el script dice qué comando correr. Si no se puede, haz el diagrama en HTML y avísalo en una línea.

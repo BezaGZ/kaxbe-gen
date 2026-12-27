@@ -13,7 +13,7 @@ También hay código adaptado dentro del motor:
 
 | Carpeta | Origen | Versión copiada | Licencia | Qué se cambió |
 |---|---|---|---|---|
-| `assets/remotion/src/mundo3d/` | github.com/mromidev/claude-animated-shorts | e3b817b | MIT, en `LICENCIA` | `tinta`, `lente`, `color`, `pintura` y `gente` vienen de ahí, con ajustes para horizontal y equipos sin tarjeta gráfica; `luz` está adaptado con noche, interior y lámparas. `index`, `camara`, `piezas`, `muneco` y `utileria` son propios. No se copiaron sus cuadros de referencia ni su historia |
+| `assets/remotion/src/mundo3d/` | github.com/mromidev/claude-animated-shorts | e3b817b | MIT, en `LICENCIA` | `tinta`, `lente`, `color`, `pintura` y `gente` vienen de ahí, con ajustes para horizontal y equipos sin tarjeta gráfica; `luz` está adaptado con noche, interior y lámparas. `index`, `camara`, `piezas`, `muneco`, `animales` y `utileria` son propios. No se copiaron sus cuadros de referencia ni su historia |
 
 No se copian, pero se usan:
 
