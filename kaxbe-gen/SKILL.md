@@ -21,6 +21,8 @@ Quien usa esta skill puede no saber qué hace falta para un video. Pregúntalo t
 3. ¿Tienes una carpeta, enlaces o archivos con ejemplos, personajes, logotipos o videos que te gusten? Es opcional.
 4. **¿Cómo quieres que se vea y se mueva?** Ofrece solo los estilos que le van a su video, con la recomendada primero:
    - *Dibujo animado con personaje* (recomendado en historias)
+   - *Personaje dibujado dentro de un mundo en 3D*, con cámara que se mueve: el más vistoso y el que más tarda
+   - *Hecho a mano*. En historias: tinta china, acuarela, manga, teatro de sombras o papel recortado. En didácticos: pizarra con tiza o libreta con plumón. Ofrece los dos que mejor vayan con el tema, no los siete
    - *Producto u objeto en 3D, girando con luz de comercial*
    - *Letras y formas en movimiento*
    - *Diagramas y gráficas que se explican solos* (recomendado para conceptos, procesos y números)
@@ -105,7 +107,7 @@ Si la persona pidió el video terminado, elige tú el personaje y el guion, ens�
 Lee `references/animacion.md`: dice qué opción va con el estilo elegido, cómo lograr que el movimiento tenga peso y qué guía abrir. Después lee `references/escenas.md` y haz cada escena con una de estas:
 
 - **`animacion`**: la dibujas tú en HTML/SVG. No cuesta nada, el personaje sale idéntico siempre y es la opción por defecto para historias.
-- **`remotion`**: componente de React, para 3D, mapas y letras o formas en movimiento.
+- **`remotion`**: componente de React, para 3D, personajes 2D en mundo 3D, mapas y letras o formas en movimiento.
 - **`manim`**: `archivo.py#Escena`, para diagramas, gráficas y procesos que se construyen paso a paso.
 - **`hyperframes`**: carpeta con un bloque de catálogo ya adaptado a la marca, sobre todo en anuncios.
 - **`lottie`**: un `.json` descargado de LottieFiles. Con `encuadre: "contener"` queda centrado.
@@ -170,7 +172,7 @@ python scripts/render.py videos/foco/parte-1/plan.json -o videos/foco/parte-1/vi
 
 `render.py` usa Remotion para títulos, subtítulos por palabra, cajas A/B, transiciones, capturas y terminal. Se instala solo la primera vez, fuera de la carpeta de la persona. No le hables de esto salvo que pregunte o falle.
 
-- **Tarda**: 4 o 5 segundos por cada segundo de video, más un minuto la primera vez. Da al comando el tiempo máximo y, si el video pasa de un minuto y medio, córrelo en segundo plano.
+- **Tarda**: 4 o 5 segundos por cada segundo de video, más un minuto la primera vez. Da al comando el tiempo máximo y, si el video pasa de un minuto y medio, córrelo en segundo plano. Un mundo en 3D tarda más: `references/mundo3d.md`.
 - **Para probar ritmo y guion**, pon `"motor": "sencillo"`: tarda segundos y se ve más plano. Quítalo para la versión final.
 - **Si no se puede instalar**, usa solo el motor sencillo y lo avisa. Entrega igual y dilo en una línea. Las escenas `animacion` necesitan de todos modos Node y un navegador (con Playwright en ese motor), y las `remotion` y `lottie` no salen. Si faltan, el script se detiene y dice qué instalar.
 - **Manim y HyperFrames** también se instalan solos, solo si el plan los usa. Si a Manim le falta algo del sistema, el script dice qué comando correr. Si no se puede, haz el diagrama en HTML y avísalo en una línea.

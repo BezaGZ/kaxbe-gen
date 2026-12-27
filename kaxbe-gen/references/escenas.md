@@ -53,7 +53,7 @@ export const Barras = ({ dur }: { dur: number }) => {
 Antes de escribirlo, corre `python scripts/motor_remotion.py preparar`: deja el motor listo e imprime dónde están las skills oficiales de Remotion. Lee `remotion-markup/SKILL.md` y solo la guía que necesites. De ellas toma cómo escribir la escena; el proyecto, el render, los subtítulos y el audio ya los resuelve `render.py`, así que no crees otro proyecto ni abras Studio.
 
 Reglas del componente:
-- Un solo archivo, sin importar otros archivos tuyos. Puede usar `remotion`, `react`, `@remotion/transitions`, `gsap` con `@remotion/gsap`, y `three` con `@remotion/three` y `@react-three/fiber`.
+- Puede importar archivos tuyos si están en su misma carpeta (`./perro`), y `../mundo3d` para un personaje 2D en mundo 3D. También `remotion`, `react`, `@remotion/transitions`, `gsap` con `@remotion/gsap`, y `three` con `@remotion/three` y `@react-three/fiber`.
 - Todo sale de `useCurrentFrame()`: nada de animaciones CSS ni `Math.random()`.
 - No pongas audio, rótulos ni subtítulos: van en el plan.
 

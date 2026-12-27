@@ -58,7 +58,7 @@ Llegan juntas, en un solo mensaje, y puedes responder "tú decide":
 - ¿Vertical para redes, horizontal para computadora, o los dos?
 - ¿Cuánto debe durar? Puede ser lo que la historia necesite.
 - ¿Tienes una carpeta con ejemplos, personajes o logotipos?
-- ¿Cómo quieres que se vea y se mueva? Dibujo animado, 3D, letras en movimiento, diagramas, mapa o realista; y con qué ánimo: juguetón, enérgico, elegante o serio.
+- ¿Cómo quieres que se vea y se mueva? Dibujo animado, personaje en un mundo 3D, hecho a mano (tinta, acuarela, manga, sombras, papel recortado, pizarra o libreta), objeto en 3D, letras en movimiento, diagramas, mapa o realista; y con qué ánimo: juguetón, enérgico, elegante o serio.
 - Lo que falte según el caso: si ya tienes personaje, quién verá el tutorial o, en un anuncio, qué ofreces, para quién y qué debe hacer quien lo vea.
 
 ### 5. Aprueba el guion
@@ -88,10 +88,14 @@ En el nivel gratuito, Google puede usar lo que envías para mejorar sus producto
 
 Tú eliges cómo quieres que se vea y la skill escoge con qué hacerlo. Lo que haga falta se instala solo la primera vez.
 
+<p align="center"><img src="docs/img/estilos-es.jpg" alt="Ejemplos de los estilos: mundo 3D, tinta china, acuarela, manga, sombras, papel recortado, pizarra y libreta" width="100%"></p>
+
 | Si eliges | Usa | Qué aporta |
 |---|---|---|
 | Dibujo animado | [GSAP](https://github.com/greensock/gsap-skills) y [LottieFiles](https://github.com/LottieFiles/motion-design-skill) | GSAP mueve al personaje con impulso, peso y rebote. LottieFiles le enseña a Claude cuánto dura cada movimiento y cuándo frena |
-| 3D | [Three.js](https://github.com/CloudAI-X/threejs-skills) | Productos y objetos que giran, con luz y sombras |
+| Personaje en un mundo 3D | [claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) y Three.js | Personajes dibujados dentro de un escenario con cámara que se mueve, línea de tinta, sombras y fondo desenfocado. Es el que más tarda |
+| Hecho a mano | Filtros propios | Tinta china, acuarela, manga, teatro de sombras, papel recortado, pizarra y libreta. El mismo dibujo, con otro material |
+| Objeto en 3D | [Three.js](https://github.com/CloudAI-X/threejs-skills) | Productos y objetos que giran, con luz y sombras |
 | Letras y formas, o un mapa | [Remotion](https://github.com/remotion-dev/skills) y GSAP | Texto animado y mapas. Remotion además arma todos los videos |
 | Diagramas y gráficas | [Manim](https://github.com/adithya-s-k/manim_skill) | Procesos, gráficas y conceptos que se construyen paso a paso |
 | Bloques para anuncios | [HyperFrames](https://github.com/heygen-com/hyperframes) | Un catálogo de unos 450 bloques: cierres con logotipo, contadores, gráficas |
@@ -113,7 +117,7 @@ kaxbe-gen/              repositorio
 │   ├── references/     una guía por tema; se abre solo la necesaria
 │   │   └── skills/     guías de GSAP, LottieFiles, Three.js y Manim, con su licencia
 │   ├── scripts/        crean carpetas, leen manuales y arman el video
-│   └── assets/         plantilla de Remotion y gestos para los personajes
+│   └── assets/         plantilla de Remotion, mundo 3D, estilos y gestos
 └── docs/img/           imágenes de esta página
 ```
 

@@ -52,8 +52,9 @@ def poner_librerias(pagina, destino):
     html = pagina.read_text(encoding="utf-8", errors="replace")
     if "gsap.min.js" in html:
         shutil.copy(preparar() / "node_modules" / "gsap" / "dist" / "gsap.min.js", destino)
-    if "gestos.js" in html:
-        shutil.copy(ASSETS / "gestos.js", destino)
+    for propia in ("gestos.js", "estilos.js"):
+        if propia in html:
+            shutil.copy(ASSETS / propia, destino)
 
 
 def navegador(d):
@@ -73,6 +74,32 @@ def navegador(d):
             raise SinRemotion("no hay navegador para dibujar")
         marca.write_text(ruta)
     return ["--browser-executable", ruta] if ruta else []
+
+
+def copiar_escena(origen, destino):
+    """Copia una escena .tsx con los archivos suyos que importa. Devuelve el texto de todos."""
+    raiz, hechos, cola, texto = origen.parent, set(), [origen], ""
+    while cola:
+        a = cola.pop()
+        if a in hechos:
+            continue
+        hechos.add(a)
+        d = destino / a.relative_to(raiz)
+        d.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(a, d)
+        if a.suffix not in (".ts", ".tsx", ".js", ".jsx"):
+            continue
+        t = a.read_text(encoding="utf-8")
+        texto += t
+        for ref in re.findall(r"""(?:from|import)\s*\(?\s*["'](\.[^"']*)["']""", t):
+            if re.fullmatch(r"(\.\./)+mundo3d", ref):
+                continue
+            b = (a.parent / ref).resolve()
+            hay = next((c for c in (b, *(b.with_name(b.name + x) for x in (".ts", ".tsx", ".js", ".jsx"))) if c.is_file()), None)
+            if hay is None or raiz not in hay.parents:
+                raise RuntimeError(f"{a.name} importa '{ref}' y no está en la carpeta de la escena")
+            cola.append(hay)
+    return texto
 
 
 def dibujar(props, base, tmp, salida):
@@ -100,7 +127,7 @@ def dibujar(props, base, tmp, salida):
             poner_librerias(origen, pub / copiadas[raiz])
         return f"{copiadas[raiz]}/{origen.name}" + (f"#{h}" if h else "")
 
-    importes, tabla, archivos = [], [], {}
+    importes, tabla, archivos, codigo = [], [], {}, ""
     for e in props["escenas"]:
         for k in ("imagen", "clip", "lottie"):
             if e.get(k):
@@ -112,9 +139,9 @@ def dibujar(props, base, tmp, salida):
             origen = (base / ruta).resolve()
             if origen not in archivos:
                 archivos[origen] = f"propia{len(archivos)}"
-                shutil.copy(origen, obra / "src" / f"{archivos[origen]}{origen.suffix}")
+                codigo += copiar_escena(origen, obra / "src" / archivos[origen])
             alias = f"{archivos[origen]}_{comp}"
-            linea = f'import {{ {comp} as {alias} }} from "./{archivos[origen]}";'
+            linea = f'import {{ {comp} as {alias} }} from "./{archivos[origen]}/{origen.stem}";'
             if linea not in importes:
                 importes.append(linea); tabla.append(f'  "{alias}": {alias},')
             e["remotion"] = alias
@@ -124,12 +151,14 @@ def dibujar(props, base, tmp, salida):
             + "\n\nexport const propias: Record<string, ComponentType<{ dur: number }>> = {\n" + "\n".join(tabla) + "\n};\n",
             encoding="utf-8")
     # El 3D necesita WebGL; sin tarjeta gráfica, ANGLE lo resuelve por software.
-    con_3d = any("@remotion/three" in o.read_text(encoding="utf-8") for o in archivos)
+    con_3d = "@remotion/three" in codigo or "/mundo3d" in codigo
     gl = ["--gl=angle" if sys.platform in ("darwin", "win32") else "--gl=swangle"] if con_3d else []
+    # Sin tarjeta gráfica, el mundo 3D tarda de 1 a 2 segundos por cuadro.
+    limite = 3000 + (4 * sum(e["frames"] for e in props["escenas"]) if con_3d else 0)
     (obra / "props.json").write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
     ok, sal = correr(["npx", "remotion", "render", "src/index.ts", "Video", str(salida), "--props=props.json",
                       "--muted", "--codec=h264", "--crf=16", "--image-format=jpeg", "--jpeg-quality=92",
-                      "--log=error", *gl, *navegador(motor)], obra, 3000)
+                      "--log=error", *gl, *navegador(motor)], obra, limite)
     if not ok:
         err = re.sub(r"\x1b\[[0-9;]*m", "", sal)
         raise RuntimeError(err[-1500:])

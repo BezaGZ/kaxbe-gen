@@ -58,7 +58,7 @@ They come together in one message, and "you decide" is a valid answer:
 - Vertical for social media, horizontal for desktop, or both?
 - How long should it be? It can be as long as the story needs.
 - Do you have a folder with examples, characters or logos?
-- How should it look and move? Animated drawing, 3D, moving letters, diagrams, map or realistic; and the mood: playful, energetic, elegant or serious.
+- How should it look and move? Animated drawing, a character in a 3D world, handmade (ink, watercolor, manga, shadow puppets, cut paper, chalkboard or notebook), 3D object, moving letters, diagrams, map or realistic; and the mood: playful, energetic, elegant or serious.
 - Whatever is missing for that video: whether you have a character, who the tutorial is for or, in an ad, what you offer, who it is for and what viewers should do.
 
 ### 5. Approve the script
@@ -88,10 +88,14 @@ On the free tier, Google may use what you send to improve its products. Keep tha
 
 You choose how it should look and the skill picks what to make it with. Whatever is needed installs itself the first time.
 
+<p align="center"><img src="docs/img/estilos-en.jpg" alt="Style samples: 3D world, ink wash, watercolor, manga, shadow puppets, cut paper, chalkboard and notebook" width="100%"></p>
+
 | If you choose | It uses | What it adds |
 |---|---|---|
 | Animated drawing | [GSAP](https://github.com/greensock/gsap-skills) and [LottieFiles](https://github.com/LottieFiles/motion-design-skill) | GSAP moves the character with anticipation, weight and bounce. LottieFiles teaches Claude how long each move lasts and when it slows down |
-| 3D | [Three.js](https://github.com/CloudAI-X/threejs-skills) | Products and objects that spin, with light and shadows |
+| Character in a 3D world | [claude-animated-shorts](https://github.com/mromidev/claude-animated-shorts) and Three.js | Drawn characters inside a set with a moving camera, ink lines, shadows and a blurred background. It is the slowest one |
+| Handmade | Our own filters | Ink wash, watercolor, manga, shadow puppets, cut paper, chalkboard and notebook. The same drawing in another material |
+| 3D object | [Three.js](https://github.com/CloudAI-X/threejs-skills) | Products and objects that spin, with light and shadows |
 | Letters and shapes, or a map | [Remotion](https://github.com/remotion-dev/skills) and GSAP | Animated text and maps. Remotion also assembles every video |
 | Diagrams and charts | [Manim](https://github.com/adithya-s-k/manim_skill) | Processes, charts and concepts built step by step |
 | Ad blocks | [HyperFrames](https://github.com/heygen-com/hyperframes) | A catalog of about 450 blocks: logo endings, counters, charts |
@@ -113,7 +117,7 @@ kaxbe-gen/              repository
 │   ├── references/     one guide per topic; only the needed one is opened
 │   │   └── skills/     GSAP, LottieFiles, Three.js and Manim guides, with their licenses
 │   ├── scripts/        create folders, read manuals and build the video
-│   └── assets/         Remotion template and character gestures
+│   └── assets/         Remotion template, 3D world, styles and gestures
 └── docs/img/           images for this page
 ```
 

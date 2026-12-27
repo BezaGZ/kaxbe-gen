@@ -68,7 +68,7 @@ python scripts/leer_manual.py manual.pdf trabajo/ --paginas 12,15-18
 
 Guarda las páginas y recorta sus capturas (`captura_012_1.png`). Revisa que sigan coincidiendo con la versión actual del sistema; si son viejas o borrosas, pide nuevas con datos de prueba.
 
-- `"tipo": "didactico"`, `"formato": "horizontal"`, sin música. Colores de la empresa en `estilo` si los hay. `transicion: "fundido"` al pasar de los pasos al repaso, y corte entre pasos.
+- `"tipo": "didactico"`, `"formato": "horizontal"`, sin música. Colores de la empresa en `estilo` si los hay. Para explicar un concepto sin capturas, la pizarra o la libreta de `estilos.md`. `transicion: "fundido"` al pasar de los pasos al repaso, y corte entre pasos.
 - Abre y cierra con `tarjeta`: `{"titulo": "...", "subtitulo": "Lección 3 · Ventas", "puntos": ["..."]}`.
 - Pasos con `imagen`, `encuadre: "contener"`, `resaltar` sobre el botón exacto y `pausa: 0.6`.
 - Comandos con `comando`: `{"lineas": ["$ git status", "On branch main"]}`. Lo que se escribe empieza con `$`; el resto es la respuesta. Máximo 6 líneas, y copiadas del manual, no inventadas.
