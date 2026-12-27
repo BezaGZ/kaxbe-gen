@@ -8,6 +8,7 @@ export type Escena = {
   transicion: "corte" | "fundido" | "deslizar" | "barrido";
   animacion?: string;
   remotion?: string;
+  lottie?: string;
   clip?: string;
   recorte: number;
   imagen?: string;

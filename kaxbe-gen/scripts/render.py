@@ -21,10 +21,12 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 import motor_remotion
+import motores_extra
 
 FPS = 30
 TAM = {"vertical": (1080, 1920), "horizontal": (1920, 1080), "cuadrado": (1080, 1080)}
-VISUALES = ("imagen", "clip", "animacion", "remotion", "tarjeta", "comando")
+VISUALES = ("imagen", "clip", "animacion", "remotion", "lottie", "manim", "hyperframes",
+            "tarjeta", "comando")
 CLAVES_PLAN = {"titulo", "tipo", "formato", "estilo", "voz", "musica", "volumen_musica", "subtitulos",
                "duracion_objetivo", "motor", "escenas"}
 CLAVES_ESCENA = {*VISUALES, "narracion", "texto", "sfx", "volumen_sfx", "duracion", "pausa", "movimiento",
@@ -50,7 +52,7 @@ MONO = [
     "/System/Library/Fonts/Menlo.ttc", "C:/Windows/Fonts/consola.ttf",
 ]
 SR = 44100
-TIPOS = ("rafaga", "partes", "tema", "didactico")
+TIPOS = ("rafaga", "partes", "tema", "didactico", "anuncio")
 
 
 def salir(msg):
@@ -119,7 +121,7 @@ def revisar(plan, base):
         err.append(f"no existe la música '{m}' (incluidas: {sorted(MUSICA)})")
     for i, e in enumerate(esc, 1):
         err += desconocidas(e, CLAVES_ESCENA, f"escena {i}")
-        for k in ("imagen", "clip", "animacion", "remotion", "audio"):
+        for k in ("imagen", "clip", "animacion", "remotion", "lottie", "manim", "audio"):
             if e.get(k) and not (base / e[k].split("#")[0]).exists():
                 err.append(f"escena {i}: no existe {k} '{e[k]}'")
         if sum(bool(e.get(k)) for k in VISUALES) > 1:
@@ -130,6 +132,18 @@ def revisar(plan, base):
             err.append(f"escena {i}: transicion debe ser una de {sorted(TRANSICIONES)}")
         if e.get("remotion") and not re.search(r"\.tsx?#[A-Z]\w*$", e["remotion"]):
             err.append(f"escena {i}: remotion se escribe 'archivo.tsx#Componente'")
+        if e.get("manim") and not re.search(r"\.py#[A-Za-z_]\w*$", e["manim"]):
+            err.append(f"escena {i}: manim se escribe 'archivo.py#Escena'")
+        if e.get("hyperframes") and not (base / e["hyperframes"] / "index.html").exists():
+            err.append(f"escena {i}: hyperframes es la carpeta del proyecto, con su index.html; no está en '{e['hyperframes']}'")
+        elif e.get("hyperframes"):
+            html = (base / e["hyperframes"] / "index.html").read_text(encoding="utf-8")
+            med = [re.search(rf'data-{k}="(\d+)"', html) for k in ("width", "height")]
+            if all(med) and tuple(int(x.group(1)) for x in med) != TAM.get(plan.get("formato", "vertical")):
+                err.append(f"escena {i}: el proyecto de hyperframes mide {med[0].group(1)}x{med[1].group(1)} "
+                           f"y el video es {plan.get('formato', 'vertical')}; acomódalo en vez de recortarlo")
+        if e.get("lottie") and not e["lottie"].endswith(".json"):
+            err.append(f"escena {i}: lottie debe ser un .json; en LottieFiles descárgalo como 'Lottie JSON', no .lottie")
         s = e.get("sfx")
         if s and s not in SFX and not (base / s).exists():
             err.append(f"escena {i}: no existe el efecto '{s}' (incluidos: {sorted(SFX)})")
@@ -158,6 +172,8 @@ def revisar(plan, base):
             av.append(f"el gancho tiene {n} palabras; en 3 segundos caben unas 8 a 12")
         if not esc[0].get("texto"):
             av.append("la primera escena no tiene texto en pantalla (mucha gente empieza sin sonido)")
+    if esc and plan.get("tipo") == "anuncio" and not (esc[-1].get("texto") or esc[-1].get("tarjeta") or esc[-1].get("hyperframes")):
+        av.append("el anuncio termina sin decir qué hacer; pon la llamada a la acción en texto o en una tarjeta")
     return err, av
 
 
@@ -392,7 +408,17 @@ def animar(ref, base, dur, W, H, destino):
         if c:
             env["CHROME_PATH"] = c
     archivo, _, h = ref.partition("#")
-    r = subprocess.run(["node", str(Path(__file__).with_name("capturar.cjs")), f"{base / archivo}#{h}",
+    pagina = base / archivo
+    if re.search(r"(gsap\.min|gestos)\.js", pagina.read_text(encoding="utf-8", errors="replace")):
+        # Se graba una copia para no dejar librerías en la carpeta de la persona.
+        copia = destino.with_suffix("")
+        shutil.copytree(pagina.parent, copia, ignore=shutil.ignore_patterns("*.mp4", "*.mov", "*.wav", "node_modules", ".*"))
+        try:
+            motor_remotion.poner_librerias(pagina, copia)
+        except motor_remotion.SinRemotion as ex:
+            salir(f"{archivo} usa GSAP y no se pudo instalar: {ex}")
+        pagina = copia / pagina.name
+    r = subprocess.run(["node", str(Path(__file__).with_name("capturar.cjs")), f"{pagina}#{h}",
                         str(dur), str(W), str(H), str(FPS), str(destino)], capture_output=True, text=True, env=env)
     if "Cannot find module 'playwright'" in r.stderr:
         salir("sin Remotion, las escenas animadas necesitan Playwright: npm i -g playwright && npx playwright install chromium")
@@ -633,7 +659,7 @@ def con_remotion(plan, base, tmp, dib, cuadros, subs, salida):
     esc = []
     for e, n, sb in zip(plan["escenas"], cuadros, subs):
         x = {k: e[k] for k in ("narracion", "texto", "decision", "resaltar", "tarjeta", "comando", "animacion",
-                               "remotion", "clip", "imagen") if e.get(k)}
+                               "remotion", "lottie", "clip", "imagen") if e.get(k)}
         x.update(frames=n, subs=[{"texto": g, "a": a, "b": b} for g, a, b in sb] if lleva_subtitulos(plan, e) else [],
                  transicion=e.get("transicion", "corte"), recorte=float(e.get("recorte_inicio", .3)),
                  encuadre=e.get("encuadre", "llenar"), movimiento=e.get("movimiento", "acercar"),
@@ -713,8 +739,8 @@ def hacer_escena(i, e, n, subs, plan, base, tmp, dib):
 
 
 def con_sencillo(plan, base, tmp, dib, cuadros, subs, salida):
-    if any(e.get("remotion") for e in plan["escenas"]):
-        salir("hay escenas hechas en Remotion y ese motor no está disponible")
+    if any(e.get("remotion") or e.get("lottie") for e in plan["escenas"]):
+        salir("hay escenas hechas en Remotion o Lottie y ese motor no está disponible")
     with ThreadPoolExecutor(max(2, (os.cpu_count() or 2) - 1)) as ex:
         segs = list(ex.map(lambda t: hacer_escena(t[0], *t[1], plan, base, tmp, dib),
                            enumerate(zip(plan["escenas"], cuadros, subs), 1)))
@@ -767,6 +793,10 @@ def main():
             sonidos[s] = tmp / f"{s}.wav"; sintetizar(s, sonidos[s])
         voces = preparar_voces(plan, base, tmp)
         comprobar_voces(plan, voces)
+        try:
+            motores_extra.convertir(plan, base, dib.W, dib.H, FPS, dib.fondo, tmp)
+        except (motores_extra.NoDisponible, RuntimeError) as ex:
+            salir(str(ex))
         cuadros, subs = zip(*(tiempos(e, v) for e, v in zip(plan["escenas"], voces)))
         durs = [n / FPS for n in cuadros]
         for i, (e, d) in enumerate(zip(plan["escenas"], durs), 1):

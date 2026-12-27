@@ -72,7 +72,7 @@ Guarda las páginas y recorta sus capturas (`captura_012_1.png`). Revisa que sig
 - Abre y cierra con `tarjeta`: `{"titulo": "...", "subtitulo": "Lección 3 · Ventas", "puntos": ["..."]}`.
 - Pasos con `imagen`, `encuadre: "contener"`, `resaltar` sobre el botón exacto y `pausa: 0.6`.
 - Comandos con `comando`: `{"lineas": ["$ git status", "On branch main"]}`. Lo que se escribe empieza con `$`; el resto es la respuesta. Máximo 6 líneas, y copiadas del manual, no inventadas.
-- Un concepto sin pantalla (qué es un inventario) se explica mejor con una `animacion` sencilla.
+- Un concepto sin pantalla (qué es un inventario) se explica mejor con `manim` si es un proceso, una gráfica o una relación entre partes, o con una `animacion` sencilla si es un objeto o una persona. Lee `animacion.md` y usa el ánimo `serio`.
 - Entrega también el .srt, para activar subtítulos en la plataforma.
 
 ## 5. Guía escrita

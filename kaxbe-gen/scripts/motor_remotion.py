@@ -6,7 +6,8 @@ Lo usa render.py. También sirve suelto:
 import hashlib, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
-PLANTILLA = Path(__file__).resolve().parent.parent / "assets" / "remotion"
+ASSETS = Path(__file__).resolve().parent.parent / "assets"
+PLANTILLA = ASSETS / "remotion"
 
 
 class SinRemotion(Exception):
@@ -44,6 +45,15 @@ def preparar():
             print("aviso: no se pudieron bajar las skills de Remotion; el video sale igual")
         (d / "listo").touch()
     return d
+
+
+def poner_librerias(pagina, destino):
+    """Deja junto a una página HTML las librerías que carga, para que no dependa de internet."""
+    html = pagina.read_text(encoding="utf-8", errors="replace")
+    if "gsap.min.js" in html:
+        shutil.copy(preparar() / "node_modules" / "gsap" / "dist" / "gsap.min.js", destino)
+    if "gestos.js" in html:
+        shutil.copy(ASSETS / "gestos.js", destino)
 
 
 def navegador(d):
@@ -86,11 +96,13 @@ def dibujar(props, base, tmp, salida):
             else:
                 dest.mkdir(); shutil.copy(origen, dest)
             copiadas[raiz] = dest.name
+        if con_carpeta:
+            poner_librerias(origen, pub / copiadas[raiz])
         return f"{copiadas[raiz]}/{origen.name}" + (f"#{h}" if h else "")
 
     importes, tabla, archivos = [], [], {}
     for e in props["escenas"]:
-        for k in ("imagen", "clip"):
+        for k in ("imagen", "clip", "lottie"):
             if e.get(k):
                 e[k] = publicar(e[k])
         if e.get("animacion"):
@@ -111,10 +123,13 @@ def dibujar(props, base, tmp, salida):
             'import type { ComponentType } from "react";\n' + "\n".join(importes)
             + "\n\nexport const propias: Record<string, ComponentType<{ dur: number }>> = {\n" + "\n".join(tabla) + "\n};\n",
             encoding="utf-8")
+    # El 3D necesita WebGL; sin tarjeta gráfica, ANGLE lo resuelve por software.
+    con_3d = any("@remotion/three" in o.read_text(encoding="utf-8") for o in archivos)
+    gl = ["--gl=angle" if sys.platform in ("darwin", "win32") else "--gl=swangle"] if con_3d else []
     (obra / "props.json").write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
     ok, sal = correr(["npx", "remotion", "render", "src/index.ts", "Video", str(salida), "--props=props.json",
                       "--muted", "--codec=h264", "--crf=16", "--image-format=jpeg", "--jpeg-quality=92",
-                      "--log=error", *navegador(motor)], obra, 3000)
+                      "--log=error", *gl, *navegador(motor)], obra, 3000)
     if not ok:
         err = re.sub(r"\x1b\[[0-9;]*m", "", sal)
         raise RuntimeError(err[-1500:])

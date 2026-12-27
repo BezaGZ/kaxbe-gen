@@ -16,6 +16,7 @@ No tienes que saber editar ni instalar programas de video. Tú escribes en el ch
 | **Historia por partes, con A o B** | "Hazme una historia de terror por partes, que la gente elija A o B." |
 | **Historia de un tema** | "Cuéntame en un minuto qué pasaría si la Luna desapareciera." |
 | **Videos de un sistema** | "Este es el manual del sistema de ventas; propón los videos." |
+| **Anuncios** | "Haz un anuncio de 20 segundos de mi cafetería, con el vaso girando en 3D." |
 
 ## Empieza desde cero
 
@@ -57,7 +58,8 @@ Llegan juntas, en un solo mensaje, y puedes responder "tú decide":
 - ¿Vertical para redes, horizontal para computadora, o los dos?
 - ¿Cuánto debe durar? Puede ser lo que la historia necesite.
 - ¿Tienes una carpeta con ejemplos, personajes o logotipos?
-- Una más según el caso: si ya tienes personaje, o quién verá el tutorial.
+- ¿Cómo quieres que se vea y se mueva? Dibujo animado, 3D, letras en movimiento, diagramas, mapa o realista; y con qué ánimo: juguetón, enérgico, elegante o serio.
+- Lo que falte según el caso: si ya tienes personaje, quién verá el tutorial o, en un anuncio, qué ofreces, para quién y qué debe hacer quien lo vea.
 
 ### 5. Aprueba el guion
 
@@ -82,6 +84,23 @@ Mientras no tengas Puck, usa una voz provisional y te lo avisa.
 
 En el nivel gratuito, Google puede usar lo que envías para mejorar sus productos. Tenlo en cuenta con manuales internos.
 
+## Cómo decide la animación
+
+Tú eliges cómo quieres que se vea y la skill escoge con qué hacerlo. Lo que haga falta se instala solo la primera vez.
+
+| Si eliges | Usa | Qué aporta |
+|---|---|---|
+| Dibujo animado | [GSAP](https://github.com/greensock/gsap-skills) y [LottieFiles](https://github.com/LottieFiles/motion-design-skill) | GSAP mueve al personaje con impulso, peso y rebote. LottieFiles le enseña a Claude cuánto dura cada movimiento y cuándo frena |
+| 3D | [Three.js](https://github.com/CloudAI-X/threejs-skills) | Productos y objetos que giran, con luz y sombras |
+| Letras y formas, o un mapa | [Remotion](https://github.com/remotion-dev/skills) y GSAP | Texto animado y mapas. Remotion además arma todos los videos |
+| Diagramas y gráficas | [Manim](https://github.com/adithya-s-k/manim_skill) | Procesos, gráficas y conceptos que se construyen paso a paso |
+| Bloques para anuncios | [HyperFrames](https://github.com/heygen-com/hyperframes) | Un catálogo de unos 450 bloques: cierres con logotipo, contadores, gráficas |
+| Cualquiera | [Impeccable](https://github.com/pbakaus/impeccable) | Una revisión final para que no parezca plantilla |
+
+También puedes darle un archivo `.json` de [LottieFiles](https://lottiefiles.com) y lo pone en una escena.
+
+En tu computadora, Manim y HyperFrames piden algo más, solo si los usas: Manim necesita `brew install cairo pkg-config` en Mac, y HyperFrames necesita Node.js 22.19 o más nuevo.
+
 ## Cómo está armada
 
 <p align="center"><img src="docs/img/estructura-es.png" alt="Tú lo pides, SKILL.md pregunta y escribe el guion, abre la guía que toca, usa los scripts y te entrega el video" width="100%"></p>
@@ -92,8 +111,9 @@ kaxbe-gen/              repositorio
 ├── kaxbe-gen/          la skill, por dentro
 │   ├── SKILL.md        las instrucciones principales
 │   ├── references/     una guía por tema; se abre solo la necesaria
+│   │   └── skills/     guías de GSAP, LottieFiles, Three.js y Manim, con su licencia
 │   ├── scripts/        crean carpetas, leen manuales y arman el video
-│   └── assets/         plantilla de Remotion
+│   └── assets/         plantilla de Remotion y gestos para los personajes
 └── docs/img/           imágenes de esta página
 ```
 
@@ -114,7 +134,9 @@ videos/foco/
 
 **¿Qué es Remotion y tengo que aprenderlo?** Es el motor que anima los textos, las cajas A y B y las transiciones. La skill lo instala y lo usa sola. Si no puede instalarlo, por ejemplo porque Claude no tiene permiso de red, usa un motor más sencillo y te avisa. Los dibujos animados sí necesitan Node.js.
 
-**¿Tiene costo?** Las animaciones no gastan créditos de video. Remotion es gratis para personas y empresas de hasta 3 empleados; con más, necesitas [su licencia](https://www.remotion.dev/docs/license). Los clips realistas de Kling, Veo o Runway se pagan aparte y son opcionales.
+**¿Puede inventar datos en un anuncio?** No debe. Usa solo los precios, fechas y reseñas que tú le des, y te los enseña para que los confirmes antes del video final.
+
+**¿Tiene costo?** Las animaciones no gastan créditos de video. GSAP, Three.js, Manim y HyperFrames son gratis. Remotion es gratis para personas y empresas de hasta 3 empleados; con más, necesitas [su licencia](https://www.remotion.dev/docs/license). Los clips realistas de Kling, Veo o Runway se pagan aparte y son opcionales.
 
 **¿Cómo la actualizo?** Descarga el archivo nuevo, borra la versión anterior en Claude y sube la nueva.
 

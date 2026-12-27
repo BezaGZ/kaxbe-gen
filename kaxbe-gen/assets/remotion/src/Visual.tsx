@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { Lottie, type LottieAnimationData } from "@remotion/lottie";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AbsoluteFill, Easing, Img, interpolate, OffthreadVideo, staticFile, useCurrentFrame, useDelayRender } from "remotion";
 import { propias } from "./propias";
 import type { Escena, Plan } from "./tipos";
@@ -163,6 +164,34 @@ const Storyboard = ({ e, plan, n }: P) => (
   </AbsoluteFill>
 );
 
+// Archivo de LottieFiles. Si dura menos que la escena, se repite.
+const DibujoLottie = ({ e, plan }: P) => {
+  const [datos, setDatos] = useState<LottieAnimationData | null>(null);
+  const { delayRender, continueRender, cancelRender } = useDelayRender();
+  const [espera] = useState(() => delayRender(`Cargando ${e.lottie}`));
+  useEffect(() => {
+    fetch(staticFile(e.lottie as string))
+      .then((r) => r.json())
+      .then((d) => {
+        setDatos(d);
+        continueRender(espera);
+      })
+      .catch(cancelRender);
+  }, [e.lottie, espera, continueRender, cancelRender]);
+  if (!datos) return null;
+  const contener = e.encuadre === "contener";
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
+      <Lottie
+        loop
+        animationData={datos}
+        style={contener ? { width: "80%", height: "52%" } : { width: plan.W, height: plan.H }}
+        preserveAspectRatio={contener ? "xMidYMid meet" : "xMidYMid slice"}
+      />
+    </AbsoluteFill>
+  );
+};
+
 export const Visual = (p: P) => {
   const { e, plan } = p;
   if (e.animacion) return <Pagina {...p} />;
@@ -171,6 +200,7 @@ export const Visual = (p: P) => {
     if (!C) throw new Error(`No existe el componente ${e.remotion}`);
     return <C dur={e.frames / plan.fps} />;
   }
+  if (e.lottie) return <DibujoLottie {...p} />;
   if (e.clip)
     return (
       <OffthreadVideo muted src={staticFile(e.clip)} startFrom={Math.round(e.recorte * plan.fps)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />

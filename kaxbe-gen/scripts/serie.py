@@ -37,6 +37,7 @@ SERIE = """# Serie: {nombre}
 Tipo: {tipo}
 Formato:
 Duración por video:
+Estilo y ánimo:
 Regla del mundo:
 Trama:
 Secreto:

@@ -25,7 +25,7 @@ dibujar(1,3);
 
 Para que se vea animado y no como una lámina:
 - **Siempre algo vivo**: respiración, parpadeo, lluvia, luz.
-- **Una acción principal por escena**, que empieza antes de 0.5 s y desacelera al llegar (`ez`).
+- **Una acción principal por escena**, que empieza antes de 0.5 s. Si el personaje salta, se asusta, llega o camina, usa los gestos de `animacion.md` en vez de moverlo con `ez`: se prepara, actúa y se asienta.
 - **Cambia el tamaño del plano** entre escenas: detalle, medio, general. Dos seguidas iguales se sienten como una sola.
 - **Expresiones por parámetro** (`{susto:1, mira:-1}`): ojos grandes y boca abierta se leen desde lejos.
 - **Paleta corta**: fondo oscuro o claro, el color dueño del personaje y un acento para lo extraño.
@@ -38,7 +38,7 @@ En horizontal (1920x1080) usa `viewBox="0 0 1920 1080"`: rótulo de y 60 a 160, 
 
 ## Opción B: componente de Remotion
 
-Para lo que el HTML hace difícil: gráficos que crecen, diagramas, mapas, texto con movimiento, 3D. En el plan: `"remotion": "../personaje/Ventas.tsx#Barras"`.
+Para lo que el HTML hace difícil: gráficos que crecen, mapas, texto con movimiento, 3D. En el plan: `"remotion": "../personaje/Ventas.tsx#Barras"`.
 
 ```tsx
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
@@ -53,7 +53,7 @@ export const Barras = ({ dur }: { dur: number }) => {
 Antes de escribirlo, corre `python scripts/motor_remotion.py preparar`: deja el motor listo e imprime dónde están las skills oficiales de Remotion. Lee `remotion-markup/SKILL.md` y solo la guía que necesites. De ellas toma cómo escribir la escena; el proyecto, el render, los subtítulos y el audio ya los resuelve `render.py`, así que no crees otro proyecto ni abras Studio.
 
 Reglas del componente:
-- Un solo archivo, sin importar otros archivos tuyos. Puede usar `remotion`, `react` y `@remotion/transitions`.
+- Un solo archivo, sin importar otros archivos tuyos. Puede usar `remotion`, `react`, `@remotion/transitions`, `gsap` con `@remotion/gsap`, y `three` con `@remotion/three` y `@react-three/fiber`.
 - Todo sale de `useCurrentFrame()`: nada de animaciones CSS ni `Math.random()`.
 - No pongas audio, rótulos ni subtítulos: van en el plan.
 
