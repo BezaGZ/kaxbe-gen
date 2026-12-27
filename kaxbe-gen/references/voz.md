@@ -21,6 +21,20 @@ Si la historia pide un acento (boricua, mexicano, argentino, de España), van do
 
 Escribe la narración con palabras de ese lugar, pocas y naturales. Haz primero una sola frase de prueba y que la persona la oiga antes de generar todo. Guarda la voz elegida en `perfil.md` y en la ficha del personaje.
 
+## Copiar el tipo de voz de un ejemplo
+
+Tú no oyes audio; Gemini sí. Con la clave, y con el archivo del video que trajo la persona:
+
+`python scripts/escuchar.py ejemplo.mp4`
+
+Da el acento más probable con su seguridad, edad, tono, ritmo, música, efectos, transcripción y una línea lista para `voz.estilo`. Luego busca la voz con `voces.py`. Sirve también para revisar tu propio video antes de entregarlo: `--pregunta "¿Se corta alguna palabra? ¿Suena apagada?"`.
+
+- El acento es una estimación. Si la seguridad es baja o media, dilo y que la persona confirme de oído.
+- No da el nombre de la voz ni del programa con que se hizo, y no se usa para saber quién habla ni para clonar a alguien.
+- Necesita el archivo, no el enlace. De Instagram o TikTok, pide el video a la persona o una grabación de pantalla con sonido.
+- El audio se envía a Google; avísalo si es privado.
+- Sin clave: la persona sube el video en AI Studio y pregunta ahí.
+
 ## Con clave de Google (automático)
 
 Requiere la variable de entorno `GEMINI_API_KEY`, que se crea en aistudio.google.com. Pide que la guarden en la configuración del entorno. No pidas que la peguen en el chat ni la escribas en `plan.json`.

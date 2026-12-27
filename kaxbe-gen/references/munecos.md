@@ -2,7 +2,7 @@
 
 Personajes completos de pocas caras, con brazos, manos, ojos, boca, lágrimas y ropa, en lugares del mismo estilo. Giran la cabeza, corren, lloran y se abrazan. Van en una escena `remotion`.
 
-**Cuándo sí**: historias de humor contadas por un narrador, anécdotas, dramas exagerados, dos o tres personajes que reaccionan. **Cuándo no**: realismo, o cuando urge. Mascotas, animales gigantes, casitas y letreros: `animales.md`.
+**Cuándo sí**: historias de humor contadas por un narrador, anécdotas, dramas exagerados, dos o tres personajes que reaccionan. **Cuándo no**: realismo, o cuando urge. Mascotas, animales gigantes, casitas y letreros: `animales.md`. Suspenso, o muñecos que parezcan tejidos: `terror.md`.
 
 Si la persona trae un video de otro creador como ejemplo, toma el ritmo y el tipo de planos. Los personajes, el guion y los chistes son propios.
 
@@ -46,6 +46,7 @@ export const Susto = ({ dur }: { dur: number }) => (
 | `alto`, `cuerpo` | Metros (1.75 adulto, 1.2 niño) y ancho (0.85 delgado, 1.35 robusto) |
 | `asiento` | Altura del asiento o del colchón, para `sentarse` y `acostarse` |
 | `semilla` | Un número distinto por personaje: parpadean y respiran a destiempo |
+| `acabado` | `liso` (por defecto) o `tela`: ropa tejida, mezclilla y pelo de estambre (`terror.md`) |
 
 **`hace`**: `quieto`, `platicar`, `saludar`, `senalar`, `pensar`, `encogerse`, `manosCabeza`, `asustarse`, `celebrar`, `llorar`, `abrazar`, `caminar`, `correr`, `sentarse`, `acostarse`, `cruzado`, `telefono`.
 

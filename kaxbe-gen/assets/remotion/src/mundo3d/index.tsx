@@ -23,6 +23,8 @@ export * from "./piezas";
 export { Muneco } from "./muneco";
 export type { Accion, Cara, Gesto, MunecoProps, Ropa } from "./muneco";
 export * from "./animales";
+export { Tela } from "./telas";
+export type { NombreTela, TelaProps } from "./telas";
 export * from "./utileria";
 
 type Ambiente = { luz: Luz; tonos: Tonos };
@@ -173,7 +175,7 @@ const sinTarjetaGrafica = () => {
 
 export type MundoProps = {
   children: ReactNode;
-  /** dia, atardecer, noche, interior, o una propia: {...LUCES.noche, sol: [20, 30]} */
+  /** dia, atardecer, noche, interior, cuarto, luna, miedo, o una propia: {...LUCES.noche, sol: [20, 30]} */
   luz?: NombreLuz | Luz;
   camara: Toma[];
   /** punto que la cámara acompaña: (t) => [x, 0, 0]. Las tomas se escriben entonces alrededor de [0, 0, 0] */

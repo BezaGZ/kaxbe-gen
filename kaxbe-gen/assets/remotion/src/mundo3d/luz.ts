@@ -3,9 +3,10 @@
 // Ver LICENCIA. Cambios: luces de noche e interior, lámparas cercanas, y tarjetas que no dependen de la anatomía.
 import * as THREE from "three";
 import type { GradeParams } from "./color";
+import { tejer } from "./telas";
 
 type C3 = [number, number, number];
-export type NombreLuz = "dia" | "atardecer" | "noche" | "interior" | "cuarto" | "luna";
+export type NombreLuz = "dia" | "atardecer" | "noche" | "interior" | "cuarto" | "luna" | "miedo";
 export type Luz = {
   /** de dónde viene el sol o la luna: azimut en grados (0 = del fondo, 90 = de la derecha, 180 = de atrás de la cámara) y altura */
   sol: [number, number];
@@ -66,7 +67,13 @@ const luna: Luz = {
   cielo: { c: ["#6a5aa8", "#4c489a", "#333a86", "#232c6c", "#171f50"], e: [0, 5, 14, 28, 60] },
   niebla: "#4c489a", cerca: 14, lejos: 90, astro: null, grado: { ...plano, sat: [0.95, 0.94, 1], vig: [0.24, 0.4] },
 };
-export const LUCES: Record<NombreLuz, Luz> = { ...DURAS, cuarto, luna };
+// Terror: noche azul y oscura. Lo que se deba ver lleva una Lampara cálida cerca.
+const miedo: Luz = {
+  ...DURAS.noche, suave: 1, sol: [140, 40], lit: [0.44, 0.56, 0.95], sombra: [0.1, 0.12, 0.25], tinte: [0.003, 0.005, 0.014],
+  cielo: { c: ["#24365c", "#1a2a4e", "#121f40", "#0c1631", "#070d20"], e: [0, 5, 14, 28, 60] },
+  niebla: "#16233f", cerca: 9, lejos: 70, estrellas: 0.8, astro: null, grado: { ...plano, sat: [1, 1.06, 1.05], vig: [0.42, 0.32] },
+};
+export const LUCES: Record<NombreLuz, Luz> = { ...DURAS, cuarto, luna, miedo };
 
 const v3 = () => ({ value: new THREE.Vector3() });
 /** Un juego de estos valores por <Mundo>: así dos escenas en un fundido no se pisan. */
@@ -133,14 +140,16 @@ outgoingLight += lamparas;
 
 /** Lambert normal -> luz de dos tonos. Se aplica sola a los materiales que estén dentro de <Mundo>. */
 export const dosTonos = (m: THREE.MeshLambertMaterial, t: Tonos) => {
+  const tela = m.userData.tela;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, t);
+    if (tela) tejer(sh, tela);
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", DECL)
       .replace("#include <lights_fragment_begin>", PREVIO)
       .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n" + MUNDO);
   };
-  m.customProgramCacheKey = () => "kaxbe-mundo";
+  m.customProgramCacheKey = () => `kaxbe-mundo-${tela?.id ?? 0}`;
   m.needsUpdate = true;
 };
 export const luzDeCarta = (m: THREE.MeshLambertMaterial, t: Tonos) => {

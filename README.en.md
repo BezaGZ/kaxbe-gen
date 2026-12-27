@@ -19,6 +19,7 @@ You don't need to edit or install video software. You write in the chat and the 
 | **Videos about a system** | "Here is the sales system manual; propose the videos." |
 | **Ads** | "Make a 20-second ad for my coffee shop, with the cup spinning in 3D." |
 | **Brand presentation** | "Make a presentation video for my brand; here is my logo." |
+| **Horror with fabric puppets** | "You live alone and there is a sweater on your clothesline that isn't yours. Horror, in parts." |
 | **A story with 3D puppets** | "Use 3D puppets to tell the story of the day the internet went out." |
 | **Bring your characters back** | "Use Chepe and Toño in a new story." |
 | **A specific style** | "Make a legend in ink wash", "Put it in a 3D world" or "Explain how rain works on a chalkboard." |
@@ -63,7 +64,7 @@ They come together in one message, and "you decide" is a valid answer. If you al
 - Vertical for social media, horizontal for desktop, or both?
 - How long should it be? It can be as long as the story needs.
 - Do you have a folder with examples, characters or logos?
-- How should it look and move? Animated drawing, 3D puppets, a character in a 3D world, handmade (ink, watercolor, manga, shadow puppets, cut paper, chalkboard or notebook), 3D object, moving letters, diagrams, map or realistic; and the mood: playful, energetic, elegant or serious.
+- How should it look and move? Animated drawing, 3D puppets, fabric puppets, a character in a 3D world, handmade (ink, watercolor, manga, shadow puppets, cut paper, chalkboard or notebook), 3D object, moving letters, diagrams, map or realistic; and the mood: playful, energetic, elegant or serious.
 - Whatever is missing for that video: whether you have a character, who the tutorial is for or, in an ad, what you offer, who it is for and what viewers should do. For a brand, what [Present your brand](#present-your-brand) lists.
 
 ### 5. Approve the script
@@ -143,6 +144,20 @@ Full characters that talk, run, get scared, cry and hug, with a golden title and
 
 **4. Wait for the video.** On claude.ai, a 30-second video takes about 15 minutes.
 
+## Make a horror story with fabric puppets
+
+Puppets in knitted clothes, in places made of brick and wood, at night and by lamplight. An everyday object starts to go wrong, closer each time, and at the end people vote A or B.
+
+<p align="center"><img src="docs/img/terror.jpg" alt="A red sweater on a clothesline, in a trash can and sitting on a chair at three in the morning; a scared fabric puppet and the options A and B" width="100%"></p>
+
+**1. Write:**
+
+> Use kaxbe-gen. Horror, in parts: you live alone and there is a sweater on your clothesline that isn't yours.
+
+**2. Post part 1** and wait for the votes.
+
+**3. Write:** "A won, make part 2". The story continues from there.
+
 ## Bring your characters back
 
 When you approve a character, the skill saves it with its name, its look and its personality. To see it again, exactly the same, in any video, just name it:
@@ -162,6 +177,8 @@ The skill uses **Puck**. There are two ways to get it:
 - **By hand, without a key:** the skill gives you the text, you generate it with Puck in AI Studio and upload the audio. The skill splits it across the scenes.
 
 If you want another accent, say so: the skill looks for a Google voice from that region. If there is none, it offers the closest one.
+
+**Do you like the voice in a video?** Upload the file and write "I want a voice like this one". With the Google key, Gemini listens to it and describes the accent, tone and pace, and the skill looks for a similar one. The accent is an estimate: confirm it by ear.
 
 Until you have Puck, it uses a temporary voice and tells you so.
 

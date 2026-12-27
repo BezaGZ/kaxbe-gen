@@ -1,10 +1,12 @@
 // Muñeco 3D de pocas caras: cuerpo con huesos, manos, cara y gestos. Todo sale de t, sin memoria entre cuadros.
 // Guía de uso: references/munecos.md
-import { useMemo } from "react";
+import { createContext, useContext, useMemo } from "react";
 import * as THREE from "three";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { V3 } from "./camara";
 import { useT } from "./index";
 import { azar, bulto } from "./piezas";
+import { Tela, type TelaProps } from "./telas";
 
 export type Accion =
   | "quieto" | "platicar" | "saludar" | "senalar" | "pensar" | "encogerse" | "manosCabeza" | "asustarse" | "celebrar"
@@ -47,6 +49,10 @@ export type MunecoProps = {
   asiento?: number;
   /** cambia parpadeos y pequeños movimientos para que dos muñecos no vayan iguales */
   semilla?: number;
+  /** "liso" (de pocas caras) o "tela": ropa tejida, pantalón de mezclilla, pelo de estambre y piel de fieltro */
+  acabado?: "liso" | "tela";
+  /** con acabado "tela": qué material lleva la ropa. `adorno` le pone grecas del color de `detalle` */
+  tejido?: { tipo?: TelaProps["tipo"]; adorno?: boolean };
 };
 
 // ---------- pose: solo números, para poder mezclar una con otra ----------
@@ -168,16 +174,26 @@ export const mezclarEnTiempo = <T,>(lista: { t: number; tarda?: number }[], t: n
 // ---------- piezas ----------
 const Y = new THREE.Vector3(0, 1, 0), v = (p: P3) => new THREE.Vector3(...p);
 type Mat = { color: string };
-const Piel = ({ color }: Mat) => <meshLambertMaterial color={color} flatShading />;
+// Con acabado "tela", cada color del muñeco sabe de qué material es; lo demás queda como fieltro.
+const Costura = createContext<Record<string, Omit<TelaProps, "color">> | null>(null);
+const Piel = ({ color, doble = false }: Mat & { doble?: boolean }) => {
+  const telas = useContext(Costura);
+  return telas ? <Tela {...(telas[color] ?? { tipo: "fieltro" })} color={color} doble={doble} /> : <meshLambertMaterial color={color} flatShading side={doble ? THREE.DoubleSide : THREE.FrontSide} />;
+};
+const Parpado = ({ color }: Mat) => (useContext(Costura) ? <Tela tipo="fieltro" color={color} doble /> : <meshLambertMaterial color={color} side={THREE.DoubleSide} />);
+/** quita las facetas: junta los puntos repetidos y suaviza */
+const alisar = (g: THREE.BufferGeometry) => { g.deleteAttribute("uv"); g.deleteAttribute("normal"); const m = mergeVertices(g, 1e-4); m.computeVertexNormals(); return m; };
 export const Tubo = ({ a, b, r, R, color, lados = 7 }: { a: THREE.Vector3; b: THREE.Vector3; r: number; R: number; color: string; lados?: number }) => {
   const d = b.clone().sub(a), largo = Math.max(1e-4, d.length());
   const q = new THREE.Quaternion().setFromUnitVectors(Y, d.clone().normalize());
-  const g = useMemo(() => new THREE.CylinderGeometry(R, r, 1, lados), [r, R, lados]);
+  const L = useContext(Costura) ? 18 : lados;
+  const g = useMemo(() => new THREE.CylinderGeometry(R, r, 1, L), [r, R, L]);
   return <mesh geometry={g} position={a.clone().addScaledVector(d, 0.5)} quaternion={q} scale={[1, largo, 1]} castShadow receiveShadow><Piel color={color} /></mesh>;
 };
-export const Bola = ({ en, r, color, detalle = 1 }: { en: THREE.Vector3 | P3; r: number | P3; color: string; detalle?: number }) => (
-  <mesh position={en} scale={r} castShadow receiveShadow><icosahedronGeometry args={[1, detalle]} /><Piel color={color} /></mesh>
-);
+export const Bola = ({ en, r, color, detalle = 1 }: { en: THREE.Vector3 | P3; r: number | P3; color: string; detalle?: number }) => {
+  const fino = useContext(Costura) ? 5 : detalle;
+  return <mesh position={en} scale={r} castShadow receiveShadow><icosahedronGeometry args={[1, fino]} /><Piel color={color} /></mesh>;
+};
 /** codo o rodilla: dos huesos de largo fijo que alcanzan un punto, doblando hacia `polo` */
 export const doblar = (a: THREE.Vector3, meta: THREE.Vector3, l1: number, l2: number, polo: THREE.Vector3) => {
   const d = meta.clone().sub(a), dist = cl(d.length(), 0.05, (l1 + l2) * 0.998);
@@ -219,12 +235,13 @@ const Mano = ({ en, desde, dedos, palma, lado, piel }: { en: THREE.Vector3; desd
 
 // La cabeza es una bola de pocas caras: frente ancha, mandíbula más angosta y cara un poco plana.
 const RX = 0.162, RY = 0.205, RZ = 0.168;
-const cabezaGeo = () => {
-  const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position as THREE.BufferAttribute;
+const cabezaGeo = (lisa: boolean) => {
+  const g = new THREE.IcosahedronGeometry(1, lisa ? 9 : 2), p = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), m = y < 0 ? 1 + y * 0.2 : 1 + y * 0.03;
     p.setXYZ(i, x * RX * m, y * RY, z * RZ * (z > 0 ? 0.94 : 1.03) * (y < 0 ? 1 + y * 0.06 : 1));
   }
+  if (lisa) return alisar(g);
   g.computeVertexNormals();
   return g;
 };
@@ -268,8 +285,8 @@ const Ojo = ({ lado, g, mira, cierra, piel }: { lado: number; g: Gesta; mira: [n
         <mesh position={[r * 0.13, r * 0.16, r * 0.12]}><sphereGeometry args={[r * 0.1, 8, 6]} /><meshBasicMaterial color="#ffffff" /></mesh>
       </group>
       {/* párpados: dos medias cáscaras que giran sobre el ojo */}
-      <mesh geometry={medio} scale={r * 1.1} rotation={[-0.55 + cierra * 1.75, 0, 0]}><meshLambertMaterial color={piel} side={THREE.DoubleSide} /></mesh>
-      <mesh geometry={medio} scale={r * 1.055} rotation={[Math.PI + 0.5 - g.abajo * 0.75 - Math.max(0, cierra - 0.6) * 0.9, 0, 0]}><meshLambertMaterial color={piel} side={THREE.DoubleSide} /></mesh>
+      <mesh geometry={medio} scale={r * 1.1} rotation={[-0.55 + cierra * 1.75, 0, 0]}><Parpado color={piel} /></mesh>
+      <mesh geometry={medio} scale={r * 1.055} rotation={[Math.PI + 0.5 - g.abajo * 0.75 - Math.max(0, cierra - 0.6) * 0.9, 0, 0]}><Parpado color={piel} /></mesh>
     </group>
   );
 };
@@ -286,10 +303,11 @@ const Lagrimas = ({ t, fuerza }: { t: number; fuerza: number }) => (
 );
 
 const Pelo = ({ tipo, color }: { tipo: NonNullable<MunecoProps["pelo"]>; color: string }) => {
-  const bultos = useMemo(() => [1, 2, 3, 4].map((i) => bulto(i, 0.24, true)), []);
+  const lisa = useContext(Costura) !== null;
+  const bultos = useMemo(() => [1, 2, 3, 4].map((i) => bulto(i, 0.24, !lisa)), [lisa]);
   // casco: la parte de arriba de la cabeza, un poco más grande y con la orilla recortada en la frente
   const casco = useMemo(() => {
-    const g = new THREE.IcosahedronGeometry(1, 3), p = g.attributes.position as THREE.BufferAttribute, pos: number[] = [];
+    const g = new THREE.IcosahedronGeometry(1, lisa ? 11 : 3), p = g.attributes.position as THREE.BufferAttribute, pos: number[] = [];
     for (let i = 0; i < p.count; i += 3) {
       const tri = [0, 1, 2].map((j) => new THREE.Vector3().fromBufferAttribute(p, i + j));
       const m = tri[0].clone().add(tri[1]).add(tri[2]).divideScalar(3);
@@ -297,19 +315,19 @@ const Pelo = ({ tipo, color }: { tipo: NonNullable<MunecoProps["pelo"]>; color: 
       if (m.y > orilla) for (const q of tri) pos.push(q.x * RX * 1.075, q.y * RY * 1.07 + 0.004, q.z * RZ * (q.z > 0 ? 1.0 : 1.12));
     }
     const h = new THREE.BufferGeometry(); h.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); h.computeVertexNormals();
-    return h;
-  }, [tipo]);
+    return lisa ? alisar(h) : h;
+  }, [tipo, lisa]);
   const B = (i: number, en: P3, k: P3, giro: P3 = [0, 0, 0]) => <mesh key={`${en}`} geometry={bultos[i % 4]} position={en} scale={k} rotation={giro} castShadow receiveShadow><Piel color={color} /></mesh>;
   if (tipo === "calvo") return null;
   if (tipo === "gorra") return (
     <>
-      <mesh geometry={casco} scale={[1.05, 1.05, 1.05]} castShadow><meshLambertMaterial color={color} flatShading side={THREE.DoubleSide} /></mesh>
+      <mesh geometry={casco} scale={[1.05, 1.05, 1.05]} castShadow><Piel color={color} doble /></mesh>
       <mesh position={[0, 0.152, 0.185]} rotation={[-0.06, 0, 0]} scale={[0.125, 0.012, 0.11]} castShadow><cylinderGeometry args={[1, 1, 1, 12]} /><Piel color={color} /></mesh>
     </>
   );
   return (
     <>
-      <mesh geometry={casco} castShadow receiveShadow><meshLambertMaterial color={color} flatShading side={THREE.DoubleSide} /></mesh>
+      <mesh geometry={casco} castShadow receiveShadow><Piel color={color} doble /></mesh>
       {tipo === "corto" ? [B(0, [0.03, 0.17, 0.075], [0.125, 0.055, 0.085], [0.25, 0, -0.14])] : null}
       {tipo === "tupe" ? [B(0, [0, 0.205, 0.045], [0.158, 0.085, 0.14], [-0.12, 0, 0]), B(1, [0.03, 0.262, 0.075], [0.125, 0.066, 0.105], [-0.3, 0.5, -0.16])] : null}
       {tipo === "rizos" ? Array.from({ length: 17 }, (_, i) => {
@@ -410,12 +428,17 @@ export const Muneco = (props: MunecoProps) => {
   };
   const PI = pierna(1, pose.pieI, pose.puntaI), PD = pierna(-1, pose.pieD, pose.puntaD);
 
+  const deTela = props.acabado === "tela", tj = props.tejido?.tipo ?? "punto", grecas = props.tejido?.adorno ?? false;
+  const costura = useMemo(() => (deTela ? {
+    [ropa.zapatos]: { tipo: "fieltro" as const }, [colorPelo]: { tipo: "estambre" as const }, [oscurecer(colorPelo, 0.8)]: { tipo: "estambre" as const },
+    [pantalon]: { tipo: "mezclilla" as const }, [ropa.detalle]: { tipo: tj }, [ropa.color]: { tipo: tj, adorno: grecas, color2: ropa.detalle },
+  } : null), [deTela, tj, grecas, ropa.zapatos, ropa.detalle, ropa.color, pantalon, colorPelo]);
   const larga = ropa.tipo !== "camiseta" && ropa.tipo !== "vestido", W = cuerpo;
   const geo = useMemo(() => ({
-    cabeza: cabezaGeo(),
-    tronco: torno([[0.001, -0.06], [0.115 * W, -0.05], [0.128 * W, 0.06], [0.128 * W + (W - 1) * 0.05, 0.2], [0.158 * (0.6 + 0.4 * W), 0.36], [0.13, 0.445], [0.07, 0.485], [0.045, 0.495]], 10, 0.74),
-    falda: torno([[0.12 * W, 0.12], [0.15 * W, 0], [0.2 * W, -0.16], [0.245 * W, -0.32], [0.001, -0.3]], 11, 0.86),
-  }), [W]);
+    cabeza: cabezaGeo(deTela),
+    tronco: torno([[0.001, -0.06], [0.115 * W, -0.05], [0.128 * W, 0.06], [0.128 * W + (W - 1) * 0.05, 0.2], [0.158 * (0.6 + 0.4 * W), 0.36], [0.13, 0.445], [0.07, 0.485], [0.045, 0.495]], deTela ? 36 : 10, 0.74),
+    falda: torno([[0.12 * W, 0.12], [0.15 * W, 0], [0.2 * W, -0.16], [0.245 * W, -0.32], [0.001, -0.3]], deTela ? 40 : 11, 0.86),
+  }), [W, deTela]);
   const oreja = [-1, 1].map((l) => <Bola key={l} en={[l * RX * 0.99, -0.005, -0.012]} r={[0.022, 0.042, 0.03]} color={piel} />);
   const nuca = new THREE.Vector3(0, CUELLO + NUCA, 0.012);
   const cejas = [-1, 1].map((l) => {
@@ -455,6 +478,7 @@ export const Muneco = (props: MunecoProps) => {
   const pecho = (yy: number) => 0.74 * (0.13 * W + (yy > 0.2 ? (yy - 0.2) * 0.17 : 0)) + 0.004 + (W - 1) * 0.03;
 
   return (
+    <Costura.Provider value={costura}>
     <group position={[x, y, z]} rotation={[0, giro * D, 0]} scale={E}>
       <group position={cadera} rotation={[-pose.tumba * Math.PI / 2, 0, 0]}>
         <group position={cadera.clone().negate()}>
@@ -462,12 +486,12 @@ export const Muneco = (props: MunecoProps) => {
           <Bola en={cadera.clone().add(new THREE.Vector3(0, 0, 0))} r={[0.135 * W, 0.09, 0.1 * W]} color={corta ? ropa.color : pantalon} />
           <group position={cadera} quaternion={tronco}>
             <mesh geometry={geo.tronco} castShadow receiveShadow><Piel color={ropa.color} /></mesh>
-            {corta ? <mesh geometry={geo.falda} castShadow receiveShadow><meshLambertMaterial color={ropa.color} flatShading side={THREE.DoubleSide} /></mesh> : null}
+            {corta ? <mesh geometry={geo.falda} castShadow receiveShadow><Piel color={ropa.color} doble /></mesh> : null}
             {conBotones ? (
               <>
                 {[0.02, 0.12, 0.22, 0.31].map((yy) => <mesh key={yy} position={[0, yy, pecho(yy) + 0.002]} scale={[1, 1, 0.5]}><icosahedronGeometry args={[0.0125, 1]} /><Piel color={ropa.detalle} /></mesh>)}
                 {[-1, 1].map((l) => <mesh key={l} position={[l * 0.05, 0.435, 0.088]} rotation={[-0.62, l * 0.3, l * -0.75]} castShadow><boxGeometry args={[0.052, 0.115, 0.013]} /><Piel color={ropa.detalle} /></mesh>)}
-                <mesh position={[0, 0.482, 0]} scale={[1, 1, 0.88]}><cylinderGeometry args={[0.062, 0.082, 0.045, 10, 1, true]} /><meshLambertMaterial color={ropa.detalle} flatShading side={THREE.DoubleSide} /></mesh>
+                <mesh position={[0, 0.482, 0]} scale={[1, 1, 0.88]}><cylinderGeometry args={[0.062, 0.082, 0.045, 10, 1, true]} /><Piel color={ropa.detalle} doble /></mesh>
               </>
             ) : <mesh position={[0, 0.478, 0]} scale={[1, 1, 0.88]}><cylinderGeometry args={[0.058, 0.076, 0.03, 10]} /><Piel color={ropa.detalle} /></mesh>}
             <Tubo a={new THREE.Vector3(0, CUELLO - 0.06, 0)} b={nuca.clone().add(new THREE.Vector3(0, 0.05, 0))} r={0.047} R={0.042} color={oscurecer(piel, 0.9)} lados={8} />
@@ -493,5 +517,6 @@ export const Muneco = (props: MunecoProps) => {
         </group>
       </group>
     </group>
+    </Costura.Provider>
   );
 };

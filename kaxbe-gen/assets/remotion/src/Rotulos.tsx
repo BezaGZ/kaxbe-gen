@@ -42,6 +42,20 @@ const Palabra = ({ sub, t, plan }: { sub: Sub; t: number; plan: Plan }) => {
   );
 };
 
+// Chicos y arriba, para suspenso: lo dicho en blanco, la palabra de ahora en una caja negra y lo que falta apenas se ve.
+const Caja = ({ sub, t, plan }: { sub: Sub; t: number; plan: Plan }) => {
+  const vert = plan.H >= plan.W, palabras = sub.texto.split(" "), largo = palabras.reduce((s, p) => s + p.length + 1, 0);
+  let ac = 0;
+  const actual = palabras.findIndex((p) => (t - sub.a) / (sub.b - sub.a) < (ac += p.length + 1) / largo);
+  return (
+    <div style={{ position: "absolute", left: "10%", right: "10%", top: `${vert ? 17 : 86}%`, translate: "0 -50%", textAlign: "center", fontSize: vert ? 62 : 50, lineHeight: 1.3, color: "white", textShadow: "0 3px 14px rgba(0,0,0,.75)" }}>
+      {palabras.map((p, i) => (
+        <span key={i} style={{ display: "inline-block", padding: "0 12px", borderRadius: 10, opacity: actual >= 0 && i > actual ? 0.4 : 1, backgroundColor: i === actual ? "rgba(6,6,10,.86)" : "transparent" }}>{p}</span>
+      ))}
+    </div>
+  );
+};
+
 // Título de cuento: letras doradas con borde grueso; cada línea llena el ancho.
 const Dorado = ({ e, plan }: P) => {
   const f = useCurrentFrame() - Math.round((e.texto_desde ?? 0) * plan.fps);
@@ -90,6 +104,37 @@ const Titulo = ({ e, plan }: P) => {
   );
 };
 
+// Título de suspenso: letras claras, sin etiqueta, que salen de la oscuridad.
+const Oscuro = ({ e, plan }: P) => {
+  const f = useCurrentFrame() - Math.round((e.texto_desde ?? 0) * plan.fps), vert = plan.H >= plan.W;
+  const k = interpolate(f, [0, 14], [0.55, 1], fijo);
+  return (
+    <AbsoluteFill style={{ alignItems: "center", top: `${vert ? 31 : 20}%`, height: 0, overflow: "visible" }}>
+      <div style={{ translate: "0 -50%", maxWidth: "82%", textAlign: "center", fontSize: vert ? 104 : 80, lineHeight: 1.04, letterSpacing: "-0.02em", color: "#F6EFE2", opacity: k, textShadow: `0 0 ${46 * k}px rgba(0,0,0,.9), 0 6px 20px rgba(0,0,0,.8)` }}>{e.texto}</div>
+    </AbsoluteFill>
+  );
+};
+
+// A o B de suspenso: tarjetas negras; se enciende la que se está diciendo y al final quedan las dos.
+const DecisionOscura = ({ e, plan }: P) => {
+  const f = useCurrentFrame(), { fps } = useVideoConfig(), vert = plan.H >= plan.W;
+  const d = e.decision as NonNullable<Escena["decision"]>, k = f / e.frames, turno = k < 0.4 ? 0 : k < 0.76 ? 1 : 2;
+  return (
+    <div style={{ position: "absolute", left: "7%", right: vert ? "13%" : "7%", top: vert ? "60%" : "58%", display: "flex", gap: 26 }}>
+      {(["a", "b"] as const).map((o, i) => {
+        const color = i ? "#FFB347" : "#FF4B3E", prende = turno === 2 || turno === i;
+        const s = spring({ frame: f - 3 - i * 5, fps, config: { damping: 16, stiffness: 140 } });
+        return (
+          <div key={o} style={{ flex: 1, minHeight: 300, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, padding: "22px 24px 28px", borderRadius: 30, backgroundColor: "rgba(8,8,13,.88)", border: `5px solid ${prende ? color : "#3a3a44"}`, boxShadow: prende ? `0 0 44px ${color}66` : "none", opacity: s * (prende ? 1 : 0.62), translate: `0 ${(1 - s) * 90}px`, textAlign: "center" }}>
+            <span style={{ fontSize: 138, lineHeight: 1, color: prende ? color : "#8a8a94", textShadow: prende ? `0 0 34px ${color}` : "none" }}>{o.toUpperCase()}</span>
+            <span style={{ fontSize: d[o].length > 26 ? 42 : 52, lineHeight: 1.14, color: "white" }}>{d[o]}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 const Decision = ({ e, plan }: P) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -124,9 +169,9 @@ export const Rotulos = ({ e, plan }: P) => {
   const conTexto = e.texto && t >= (e.texto_desde ?? 0) && t < (e.texto_hasta ?? Number.POSITIVE_INFINITY);
   return (
     <AbsoluteFill>
-      {e.decision ? <Decision e={e} plan={plan} /> : null}
-      {conTexto ? plan.titulares === "dorado" ? <Dorado e={e} plan={plan} /> : <Titulo e={e} plan={plan} /> : null}
-      {sub ? plan.subtitulos === "palabra" ? <Palabra sub={sub} t={t} plan={plan} /> : <Subtitulo sub={sub} t={t} plan={plan} /> : null}
+      {e.decision ? plan.titulares === "oscuro" ? <DecisionOscura e={e} plan={plan} /> : <Decision e={e} plan={plan} /> : null}
+      {conTexto ? plan.titulares === "dorado" ? <Dorado e={e} plan={plan} /> : plan.titulares === "oscuro" ? <Oscuro e={e} plan={plan} /> : <Titulo e={e} plan={plan} /> : null}
+      {sub ? plan.subtitulos === "palabra" ? <Palabra sub={sub} t={t} plan={plan} /> : plan.subtitulos === "caja" ? <Caja sub={sub} t={t} plan={plan} /> : <Subtitulo sub={sub} t={t} plan={plan} /> : null}
     </AbsoluteFill>
   );
 };

@@ -121,10 +121,10 @@ def revisar(plan, base):
     m = plan.get("musica")
     if m and m not in MUSICA and not (base / m).exists():
         err.append(f"no existe la música '{m}' (incluidas: {sorted(MUSICA)})")
-    if plan.get("subtitulos") not in (None, True, False, "palabra"):
-        err.append('subtitulos es true, false o "palabra" (una a la vez)')
-    if plan.get("titulares") not in (None, "etiqueta", "dorado"):
-        err.append("titulares es etiqueta o dorado")
+    if plan.get("subtitulos") not in (None, True, False, "palabra", "caja"):
+        err.append('subtitulos es true, false, "palabra" (una a la vez) o "caja" (chicos, arriba)')
+    if plan.get("titulares") not in (None, "etiqueta", "dorado", "oscuro"):
+        err.append("titulares es etiqueta, dorado u oscuro")
     if plan.get("al_ritmo") and not m:
         err.append("al_ritmo necesita musica")
     for i, e in enumerate(esc, 1):
@@ -693,7 +693,7 @@ def con_remotion(plan, base, tmp, dib, cuadros, subs, salida, fotos=None):
         esc.append(x)
     motor_remotion.dibujar({"W": dib.W, "H": dib.H, "fps": FPS, "pro": dib.pro, "acento": dib.acento,
                             "fondo": dib.fondo, "titulares": plan.get("titulares", "etiqueta"),
-                            "subtitulos": "palabra" if plan.get("subtitulos") == "palabra" else "grupos", "escenas": esc}, base, tmp, salida, fotos)
+                            "subtitulos": plan["subtitulos"] if plan.get("subtitulos") in ("palabra", "caja") else "grupos", "escenas": esc}, base, tmp, salida, fotos)
 
 
 def hacer_escena(i, e, n, subs, plan, base, tmp, dib):

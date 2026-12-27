@@ -12,7 +12,7 @@ En **un solo mensaje**, con botones si los hay, solo lo que la frase no dice y n
 | ¿Qué acento lleva la voz? Neutro, de su país, boricua, mexicano, argentino, español | La primera vez; luego queda en `perfil.md` | Neutro |
 | ¿Un video completo o por partes, con la gente eligiendo A o B? | Si no lo dijo | Uno completo que deja la puerta abierta |
 
-No preguntes formato, duración, estilo, música ni título: vertical, lo que pida la historia (60 a 100 s), muñecos y animales en 3D, música juguetona. Dilo en una línea y sigue: "Lo hago vertical y en 3D; si lo quieres distinto, dime".
+No preguntes formato, duración, estilo, música ni título: vertical, lo que pida la historia (60 a 100 s), muñecos y animales en 3D, música juguetona; en suspenso, muñecos de tela y música de tensión. Dilo en una línea y sigue: "Lo hago vertical y en 3D; si lo quieres distinto, dime".
 
 Pregunta a media obra solo si te falta algo que no puedes inventar: el aspecto de alguien real o de su mascota (pide una foto), un nombre propio, un dato verdadero. Lo demás decídelo.
 
@@ -32,6 +32,7 @@ Para inventarlas, cruza algo que todos conocen (tu casa, el bus, la escuela, tu 
 | Algo absurdo se mete en tu vida: "llegas y hay un pato en tu sofá" | **El intruso con papeles** |
 | Algo cotidiano que se sale de control: "el chofer se pone a jugar carreras" | **¿Qué pasaría si?** |
 | Miedo con reglas: "tu hermano toca la puerta, pero está en el sofá" | **Tres reglas** |
+| Suspenso con un objeto: "suena la alarma del cinturón y vas solo" | **Algo normal que falla** |
 | Un hecho real curioso: "cómo consiguen el árbol más famoso" | **El encargo** |
 
 ### Pueblo imposible
@@ -86,6 +87,20 @@ Segunda persona y presente. Empieza en algo que a todos les pasó. Un amigo que 
 
 Un lugar aislado, un aviso y **tres reglas cortas**. Se cumplen dos. La tercera se rompe por cariño, no por descuido. Cierra con dos versiones que no pueden ser verdad a la vez y pregunta a quién le creen. Luz cálida adentro, azul afuera; cada vez menos luz. Voz baja, sin chistes.
 
+### Algo normal que falla
+
+Segunda persona, presente, y casi siempre por partes con A y B. "Vives solo, y en tu tendedero hay un suéter que no es tuyo".
+
+1. **Un objeto de todos los días hace una sola cosa que no debería** (0 a 3 s). Nada de fantasmas todavía.
+2. Lo resuelves como cualquiera: lo tiras, lo apagas, lo cierras.
+3. **Vuelve, y más cerca.** Cada escena acorta la distancia: el patio, la silla, tu cama, tu cuerpo. La misma señal se repite tres veces y cada vez cambia un detalle.
+4. Revisas y no hay nadie. Un detalle físico dice lo contrario: está tibio, el vidrio se empaña, el asiento se hunde.
+5. Alguien que parecía raro o peligroso **te estaba avisando**. Lo que dijo al inicio cambia de sentido.
+6. Se ve a quien lo hacía, **medio segundo y a medias**.
+7. **A o B**, las dos malas y de cuatro palabras. La parte siguiente abre con "Ganó la…" y la consecuencia inmediata.
+
+Nadie grita ni explica. Una frase corta por plano. Se ve y se arma como dice `terror.md`; hazlo así salvo que la persona quiera otro estilo.
+
 ### El encargo
 
 Alguien tiene un problema concreto y cada solución trae otro. Compara tamaños con cosas conocidas ("pesa lo mismo que dos elefantes"). Al final vuelve al inicio con el siguiente encargo. Todo dato se **verifica en internet** antes de escribirlo; si no se puede confirmar, se quita.
@@ -106,8 +121,8 @@ Escribe tres finales y quédate con el que cambie lo que se creía del inicio.
 
 1. `python scripts/serie.py crear "Nombre" --tipo tema` (`partes` si eligió A o B; `rafaga` si pidió varias).
 2. Protagonista y mascota: `mis-personajes.md`. Guárdalos al aprobarse: vuelven en la siguiente historia.
-3. Escenas: `munecos.md` y `animales.md`. El mundo completo sale **al menos dos veces**, al inicio y al final. Haz un componente `Calle` con el lugar a la altura de la gente y otro con el mundo entero, y repítelos.
-4. Una escena por frase, de 2 a 6 s. Plan: `"subtitulos": "palabra"`, `"titulares": "dorado"`, título con `texto_hasta` en la primera y la pregunta en la última.
+3. Escenas: `munecos.md` y `animales.md`; en suspenso o terror, también `terror.md`. El mundo completo sale **al menos dos veces**, al inicio y al final. Haz un componente `Calle` con el lugar a la altura de la gente y otro con el mundo entero, y repítelos.
+4. Una escena por frase, de 2 a 6 s. Plan: `"subtitulos": "palabra"`, `"titulares": "dorado"`, título con `texto_hasta` en la primera y la pregunta en la última. En suspenso, `"caja"` y `"oscuro"`.
 5. `--hoja`, corrige encuadres, y luego el video.
 
 Revisa: ¿se entiende la frase de la persona en el primer segundo, sin sonido? ¿Cada escena trae algo nuevo? ¿El final sale de algo que ya se vio? ¿Alguien puede contestar la pregunta en tres palabras?

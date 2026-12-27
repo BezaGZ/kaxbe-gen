@@ -24,7 +24,7 @@ Define primero el final y el secreto. Después escribe las partes. Una serie de 
 1. Gancho propio. De la parte 2 en adelante: "Ustedes eligieron apagar el farol." No resumas más de una frase.
 2. Consecuencia inmediata de lo elegido.
 3. Complicación nueva: responde una pregunta y abre otra.
-4. Decisión con `decision` y `texto: "COMENTA A o B"`, 4 a 5 s en pantalla.
+4. Decisión con `decision` y `texto: "COMENTA A o B"`, 4 a 5 s en pantalla. En suspenso, con `"titulares": "oscuro"`, sobra ese texto: las tarjetas se encienden solas.
 
 ## Cómo publicar la elección
 

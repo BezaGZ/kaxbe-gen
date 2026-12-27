@@ -19,6 +19,7 @@ No tienes que saber editar ni instalar programas de video. Tú escribes en el ch
 | **Videos de un sistema** | "Este es el manual del sistema de ventas; propón los videos." |
 | **Anuncios** | "Haz un anuncio de 20 segundos de mi cafetería, con el vaso girando en 3D." |
 | **Presentación de marca** | "Haz la presentación de mi marca; aquí está mi logotipo." |
+| **Terror con muñecos de tela** | "Vives solo y en tu tendedero hay un suéter que no es tuyo. De terror y por partes." |
 | **Historia con muñecos en 3D** | "Cuéntame con muñecos en 3D la vez que se fue el internet." |
 | **Repetir a tus personajes** | "Usa a Chepe y a Toño en una historia nueva." |
 | **Un estilo en especial** | "Hazme una leyenda en tinta china", "Ponla en un mundo 3D" o "Explica cómo llueve en una pizarra con tiza." |
@@ -63,7 +64,7 @@ Llegan juntas, en un solo mensaje, y puedes responder "tú decide". Si ya diste 
 - ¿Vertical para redes, horizontal para computadora, o los dos?
 - ¿Cuánto debe durar? Puede ser lo que la historia necesite.
 - ¿Tienes una carpeta con ejemplos, personajes o logotipos?
-- ¿Cómo quieres que se vea y se mueva? Dibujo animado, muñecos en 3D, personaje en un mundo 3D, hecho a mano (tinta, acuarela, manga, sombras, papel recortado, pizarra o libreta), objeto en 3D, letras en movimiento, diagramas, mapa o realista; y con qué ánimo: juguetón, enérgico, elegante o serio.
+- ¿Cómo quieres que se vea y se mueva? Dibujo animado, muñecos en 3D, muñecos de tela, personaje en un mundo 3D, hecho a mano (tinta, acuarela, manga, sombras, papel recortado, pizarra o libreta), objeto en 3D, letras en movimiento, diagramas, mapa o realista; y con qué ánimo: juguetón, enérgico, elegante o serio.
 - Lo que falte según el caso: si ya tienes personaje, quién verá el tutorial o, en un anuncio, qué ofreces, para quién y qué debe hacer quien lo vea. Para una marca, lo que dice [Presenta tu marca](#presenta-tu-marca).
 
 ### 5. Aprueba el guion
@@ -143,6 +144,20 @@ Personajes completos que hablan, corren, se asustan, lloran y se abrazan, con t�
 
 **4. Espera el video.** En claude.ai, un video de 30 segundos tarda unos 15 minutos.
 
+## Haz una de terror con muñecos de tela
+
+Muñecos con ropa tejida, en lugares de ladrillo y madera, de noche y con luz de lámpara. Un objeto de todos los días empieza a fallar, cada vez más cerca, y al final la gente vota A o B.
+
+<p align="center"><img src="docs/img/terror.jpg" alt="Un suéter rojo en un tendedero, en un bote de basura y sentado en una silla a las tres de la mañana; un muñeco de tela asustado y las opciones A y B" width="100%"></p>
+
+**1. Escribe:**
+
+> Usa kaxbe-gen. De terror y por partes: vives solo y en tu tendedero hay un suéter que no es tuyo.
+
+**2. Publica la parte 1** y espera los votos.
+
+**3. Escribe:** "Ganó la A, haz la parte 2". La historia sigue desde ahí.
+
 ## Repite a tus personajes
 
 Cuando apruebas un personaje, la skill lo guarda con su nombre, su aspecto y su forma de ser. Para que vuelva a salir igual, en cualquier video, basta con nombrarlo:
@@ -162,6 +177,8 @@ La skill usa **Puck**. Hay dos formas de tenerla:
 - **A mano, sin clave:** la skill te da el texto, lo generas con Puck en AI Studio y le subes el audio. Ella lo reparte entre las escenas.
 
 Si quieres otro acento, dilo: la skill busca una voz de Google de esa región. Si no hay, te ofrece la más cercana.
+
+**¿Te gusta la voz de un video?** Sube el archivo y escribe "quiero una voz como esta". Con la clave de Google, Gemini la escucha y dice el acento, el tono y el ritmo, y la skill busca una parecida. El acento es una estimación: confírmalo de oído.
 
 Mientras no tengas Puck, usa una voz provisional y te lo avisa.
 

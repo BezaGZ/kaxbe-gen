@@ -27,6 +27,7 @@ Quien usa esta skill puede no saber qué hace falta para un video. Pregúntalo t
    - *Dibujo animado con personaje* (recomendado en historias)
    - *Personaje dibujado dentro de un mundo en 3D*, con cámara que se mueve: el más vistoso y el que más tarda
    - *Muñecos en 3D*: personajes y animales completos que corren, lloran y se abrazan, con lugares en 3D (recomendado en historias de humor con narrador). También tarda
+   - *Muñecos de tela, de noche*: ropa tejida, madera y ladrillo con luz de lámpara (recomendado en suspenso y terror)
    - *Hecho a mano*. En historias: tinta china, acuarela, manga, teatro de sombras o papel recortado. En didácticos: pizarra con tiza o libreta con plumón. Ofrece los dos que mejor vayan con el tema, no los siete
    - *Producto u objeto en 3D, girando con luz de comercial*
    - *Letras y formas en movimiento*
@@ -53,7 +54,7 @@ En un anuncio o una marca no supongas precio, vigencia ni contacto, aunque diga 
 
 ### Ejemplos y respuestas guardadas
 
-Si hay ejemplos, ponlos en la carpeta `ejemplos/` de la serie, o pide acceso a la carpeta donde están. Abre de 3 a 5, los más parecidos a lo que piden, y resume en dos líneas qué vas a tomar. Si el personaje o el logotipo es suyo, úsalo tal cual. Si es de otra marca o autor, toma el ritmo y la estructura, no el personaje, el texto ni la música.
+Si hay ejemplos, ponlos en la carpeta `ejemplos/` de la serie, o pide acceso a la carpeta donde están. Abre de 3 a 5, los más parecidos a lo que piden, y resume en dos líneas qué vas a tomar. Si el personaje o el logotipo es suyo, úsalo tal cual. Si lo que gusta es la voz, `scripts/escuchar.py` dice su acento y su tono (`voz.md`). Si es de otra marca o autor, toma el ritmo y la estructura, no el personaje, el texto ni la música.
 
 Guarda en `videos/perfil.md` lo estable: dónde publica, voz, colores, estilo y ánimo. La próxima vez léelo y di "uso lo de siempre: vertical, Puck, dibujo juguetón" en lugar de preguntar.
 
@@ -62,6 +63,7 @@ Guarda en `videos/perfil.md` lo estable: dónde publica, voz, colores, estilo y 
 - "En este pueblo vivimos encima de un perro." Con eso basta: tú haces el resto.
 - "Dame ideas para historias." Le propones seis frases y escoge.
 - "Hazme una historia de terror por partes, que la gente elija A o B."
+- "Vives solo y en tu tendedero hay un suéter que no es tuyo. De terror y por partes."
 - "Dame cinco ráfagas absurdas con el mismo personaje."
 - "Cuéntame con muñecos en 3D la vez que se fue el internet."
 - "Este es el manual del sistema de ventas; propón los videos."
@@ -174,8 +176,8 @@ Todo lo de la persona va en `videos/`, y `plan.json` junto a su video. Las rutas
 | `duracion_objetivo` | Segundos que debe durar; avisa si el guion se desvía |
 | `musica`, `volumen_musica` | `tension`, `juguetona`, `pulso` o un archivo. Baja sola cuando hay voz |
 | `al_ritmo` | `true` lleva cada corte al golpe de la música. Sirve en marcas y anuncios sin mucha voz |
-| `subtitulos` | Activos en entretenimiento, apagados en didáctico. `"palabra"` pone una a la vez, grande. El .srt sale siempre |
-| `titulares` | `etiqueta` (por defecto) o `dorado`: letras grandes de oro, para historias de humor |
+| `subtitulos` | Activos en entretenimiento, apagados en didáctico. `"palabra"` pone una a la vez, grande; `"caja"`, chicos y arriba, para suspenso. El .srt sale siempre |
+| `titulares` | `etiqueta` (por defecto), `dorado` (letras grandes de oro, para humor) u `oscuro` (suspenso; también cambia las tarjetas de A y B) |
 | `narracion`, `texto` | Lo que se oye y el rótulo en pantalla |
 | `texto_desde`, `texto_hasta` | Segundos de la escena en que sale y se va el rótulo. Úsalo para no adelantar una sorpresa |
 | `sfx`, `volumen_sfx` | `golpe`, `pop`, `whoosh`, `latido` o un archivo |

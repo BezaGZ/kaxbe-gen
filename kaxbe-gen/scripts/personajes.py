@@ -17,7 +17,7 @@ import argparse, json, re, shutil, sys, tempfile, unicodedata, zipfile
 from datetime import datetime
 from pathlib import Path
 
-PROPS = {"piel", "pelo", "colorPelo", "bigote", "barba", "lentes", "aretes", "ropa", "alto", "cuerpo", "semilla"}
+PROPS = {"piel", "pelo", "colorPelo", "bigote", "barba", "lentes", "aretes", "ropa", "alto", "cuerpo", "semilla", "acabado", "tejido"}
 ROPA = {"tipo", "color", "detalle", "pantalon", "zapatos"}
 PELOS = {"corto", "tupe", "rizos", "largo", "mono", "calvo", "gorra"}
 TIPOS_ROPA = {"pijama", "camiseta", "camisa", "vestido", "saco"}
@@ -65,6 +65,8 @@ def revisar_muneco(m):
         salir(f"pelo debe ser uno de {sorted(PELOS)}")
     if str(r.get("tipo", "camiseta")) not in TIPOS_ROPA:
         salir(f"ropa.tipo debe ser uno de {sorted(TIPOS_ROPA)}")
+    if m.get("acabado", "liso") not in ("liso", "tela") or not isinstance(m.get("tejido", {}), dict):
+        salir('acabado es "liso" o "tela", y tejido se escribe {"tipo": "punto", "adorno": true}')
     for k, v in [*m.items(), *r.items()]:
         if k in ("piel", "colorPelo", "color", "detalle", "pantalon", "zapatos") and not re.fullmatch(r"#[0-9a-fA-F]{6}", str(v)):
             salir(f"{k} es un color como #3f86dd, no '{v}'")

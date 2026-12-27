@@ -31,7 +31,7 @@ export type Plan = {
   pro: boolean;
   acento: string;
   fondo: string;
-  subtitulos: "grupos" | "palabra";
-  titulares: "etiqueta" | "dorado";
+  subtitulos: "grupos" | "palabra" | "caja";
+  titulares: "etiqueta" | "dorado" | "oscuro";
   escenas: Escena[];
 };
