@@ -1,11 +1,11 @@
-// Graba una animación HTML cuadro por cuadro: node capturar.cjs escena.html#3 dur ancho alto fps salida.mp4
-// La página debe definir window.dibujar(t, dur), que pinta el instante t en segundos.
+// Graba una animación HTML cuadro por cuadro: node capturar.cjs escena.html#3 dur ancho alto fps salida.mp4 [golpes]
+// La página debe definir window.dibujar(t, dur, golpes), que pinta el instante t en segundos.
 const { chromium } = require("playwright");
 const { spawn } = require("child_process");
 const { pathToFileURL } = require("url");
 
 (async () => {
-  const [ref, dur, W, H, fps, salida] = process.argv.slice(2);
+  const [ref, dur, W, H, fps, salida, golpes = "[]"] = process.argv.slice(2);
   const [archivo, hash = ""] = ref.split("#");
   const ruta = process.env.CHROME_PATH;
   const nav = await chromium.launch(ruta ? { executablePath: ruta } : {});
@@ -22,7 +22,7 @@ const { pathToFileURL } = require("url");
   const fin = new Promise((ok, mal) => ff.on("close", (c) => (c ? mal(new Error("ffmpeg " + c)) : ok())));
   const n = Math.round(dur * fps);
   for (let i = 0; i < n; i++) {
-    await pag.evaluate(([t, d]) => window.dibujar(t, d), [i / fps, +dur]);
+    await pag.evaluate(([t, d, g]) => window.dibujar(t, d, g), [i / fps, +dur, JSON.parse(golpes)]);
     const jpg = await pag.screenshot({ type: "jpeg", quality: 93 });
     if (!ff.stdin.write(jpg)) await new Promise((r) => ff.stdin.once("drain", r));
   }

@@ -13,6 +13,7 @@ Lee esto antes de dibujar. Elige el estilo con la respuesta de la persona y abre
 | **Letras y formas en movimiento** | `remotion` | Remotion con GSAP | `skills/gsap/timeline.md` y `plugins.md` (SplitText, MorphSVG) |
 | **Explicación con diagramas, gráficas o fórmulas** | `manim` | Manim | `skills/manim/manim.md` y la regla que toque en `rules/` |
 | **Bloques de anuncio ya diseñados** | `hyperframes` | HyperFrames | `hyperframes.md` |
+| **Logotipo que se construye con líneas** | `animacion` | HTML/SVG con `marca.js` | `marca.md` |
 | **Mapa** | `remotion` o `animacion` | Remotion | la guía `remotion-maps` que imprime `motor_remotion.py preparar`; si basta una ubicación, dibuja el mapa en SVG |
 | **Un archivo de LottieFiles** | `lottie` | Lottie | nada: pon el `.json` |
 | **Realista** | `clip` | Generador de video | `escenas.md` (opción C) |

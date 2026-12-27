@@ -1,6 +1,6 @@
 # Anuncios
 
-Meta: que una persona concreta entienda qué ofreces y sepa qué hacer ahora. Un anuncio, una oferta, una acción.
+Meta: que una persona concreta entienda qué ofreces y sepa qué hacer ahora. Un anuncio, una oferta, una acción. Si no hay oferta y lo que quieren es presentar la marca o su logotipo, usa `marca.md`.
 
 ## 1. Lo que necesitas saber
 

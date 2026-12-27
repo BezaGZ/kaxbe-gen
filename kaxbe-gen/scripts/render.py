@@ -4,6 +4,7 @@
 Uso:
   python render.py plan.json -o video.mp4      genera el video (y video.srt)
   python render.py plan.json --revisar         solo revisa el plan, no genera nada
+  python render.py plan.json --hoja hoja.png   una imagen de cada escena, para aprobar antes del video
   python render.py plan.json --prompts p.md    exporta los prompts de cada escena
   python render.py plan.json --guion g.txt     exporta la narración para Google AI Studio
 
@@ -22,13 +23,14 @@ from PIL import Image, ImageDraw, ImageFont
 
 import motor_remotion
 import motores_extra
+import ritmo
 
 FPS = 30
 TAM = {"vertical": (1080, 1920), "horizontal": (1920, 1080), "cuadrado": (1080, 1080)}
 VISUALES = ("imagen", "clip", "animacion", "remotion", "lottie", "manim", "hyperframes",
             "tarjeta", "comando")
 CLAVES_PLAN = {"titulo", "tipo", "formato", "estilo", "voz", "musica", "volumen_musica", "subtitulos",
-               "duracion_objetivo", "motor", "escenas"}
+               "duracion_objetivo", "motor", "al_ritmo", "escenas"}
 CLAVES_ESCENA = {*VISUALES, "narracion", "texto", "sfx", "volumen_sfx", "duracion", "pausa", "movimiento",
                  "encuadre", "resaltar", "recorte_inicio", "volumen_clip", "visual", "prompt_imagen",
                  "prompt_video", "estilo_voz", "audio", "decision", "transicion"}
@@ -37,7 +39,7 @@ PALABRAS_POR_SEGUNDO = 2.5  # ritmo medido con las voces de prueba en español
 PAUSA = .2  # respiro tras la voz de cada escena
 MOVS = {"acercar", "alejar", "izquierda", "derecha", "fijo"}
 SFX = {"golpe", "pop", "whoosh", "latido"}
-MUSICA = {"tension", "juguetona"}
+MUSICA = {"tension", "juguetona", "pulso"}
 FUENTES = [
     "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -52,7 +54,7 @@ MONO = [
     "/System/Library/Fonts/Menlo.ttc", "C:/Windows/Fonts/consola.ttf",
 ]
 SR = 44100
-TIPOS = ("rafaga", "partes", "tema", "didactico", "anuncio")
+TIPOS = ("rafaga", "partes", "tema", "didactico", "anuncio", "marca")
 
 
 def salir(msg):
@@ -119,6 +121,8 @@ def revisar(plan, base):
     m = plan.get("musica")
     if m and m not in MUSICA and not (base / m).exists():
         err.append(f"no existe la música '{m}' (incluidas: {sorted(MUSICA)})")
+    if plan.get("al_ritmo") and not m:
+        err.append("al_ritmo necesita musica")
     for i, e in enumerate(esc, 1):
         err += desconocidas(e, CLAVES_ESCENA, f"escena {i}")
         for k in ("imagen", "clip", "animacion", "remotion", "lottie", "manim", "audio"):
@@ -166,7 +170,7 @@ def revisar(plan, base):
             err.append(f"escena {i}: pon narracion, audio o duracion")
         if not any(e.get(k) for k in VISUALES):
             av.append(f"escena {i}: sin imagen, clip ni animación, saldrá como storyboard")
-    if esc and plan.get("tipo") != "didactico":
+    if esc and plan.get("tipo") not in ("didactico", "marca"):
         n = len(esc[0].get("narracion", "").split())
         if n > 12:
             av.append(f"el gancho tiene {n} palabras; en 3 segundos caben unas 8 a 12")
@@ -224,6 +228,22 @@ def sintetizar(nombre, ruta):
         voces = [(55, .5, 1), (55.25, .5, 1), (82.5, .28, 2), (110, .2, 1), (130.875, .16, 3)]
         s = [sum(a * sen(tau * f * t) * (.6 + .4 * sen(tau * k * t / 8)) for f, a, k in voces)
              for t in (i / SR for i in range(SR * 8))]
+    elif nombre == "pulso":  # 120 golpes por minuto, bucle de 8 s: bombo, bajo y acordes
+        s, acordes = [0.0] * (SR * 8), [(45, 57, 60, 64), (41, 57, 60, 65), (48, 55, 60, 64), (43, 55, 59, 62)]
+        hz = lambda n: 440 * 2 ** ((n - 69) / 12)
+        def nota(ini, dur, f):
+            a = int(ini * SR)
+            for i in range(int(dur * SR)):
+                s[(a + i) % len(s)] += f(i / SR)
+        for j in range(16):
+            fuerte = 1 if j % 4 == 0 else .75
+            nota(j / 2, .3, lambda t: fuerte * sen(tau * (48 * t + 5 * (1 - exp(-t * 30)))) * exp(-t * 11))
+            nota(j / 2 + .25, .06, lambda t: .13 * rnd.uniform(-1, 1) * exp(-t * 70))
+            bajo = hz(acordes[j // 4][0])
+            nota(j / 2 + .25, .22, lambda t: .34 * (sen(tau * bajo * t) + .3 * sen(tau * 2 * bajo * t)) * exp(-t * 7) * min(1, t * 200))
+        for j, ac in enumerate(acordes):
+            fs = [hz(x) for x in ac[1:]]
+            nota(j * 2, 2, lambda t: .07 * min(1, t * 8, (2 - t) * 8) * sum(sen(tau * f * t) + .25 * sen(tau * 2 * f * t) for f in fs))
     else:  # juguetona: notas cortas en bucle de 8 s
         s = [0.0] * (SR * 8)
         notas = [60, 64, 67, 72, 69, 67, 64, 62, 57, 60, 64, 69, 67, 64, 62, 59]
@@ -397,7 +417,7 @@ def preparar_voces(plan, base, tmp):
     return res
 
 
-def animar(ref, base, dur, W, H, destino):
+def animar(ref, base, dur, W, H, destino, golpes=()):
     if not shutil.which("node"):
         salir("las escenas animadas necesitan Node.js (nodejs.org); instálalo y vuelve a generar")
     env = dict(os.environ)
@@ -409,7 +429,7 @@ def animar(ref, base, dur, W, H, destino):
             env["CHROME_PATH"] = c
     archivo, _, h = ref.partition("#")
     pagina = base / archivo
-    if re.search(r"(gsap\.min|gestos)\.js", pagina.read_text(encoding="utf-8", errors="replace")):
+    if re.search(r"(gsap\.min|gestos|estilos|marca)\.js", pagina.read_text(encoding="utf-8", errors="replace")):
         # Se graba una copia para no dejar librerías en la carpeta de la persona.
         copia = destino.with_suffix("")
         shutil.copytree(pagina.parent, copia, ignore=shutil.ignore_patterns("*.mp4", "*.mov", "*.wav", "node_modules", ".*"))
@@ -419,7 +439,7 @@ def animar(ref, base, dur, W, H, destino):
             salir(f"{archivo} usa GSAP y no se pudo instalar: {ex}")
         pagina = copia / pagina.name
     r = subprocess.run(["node", str(Path(__file__).with_name("capturar.cjs")), f"{pagina}#{h}",
-                        str(dur), str(W), str(H), str(FPS), str(destino)], capture_output=True, text=True, env=env)
+                        str(dur), str(W), str(H), str(FPS), str(destino), json.dumps(list(golpes))], capture_output=True, text=True, env=env)
     if "Cannot find module 'playwright'" in r.stderr:
         salir("sin Remotion, las escenas animadas necesitan Playwright: npm i -g playwright && npx playwright install chromium")
     if r.returncode:
@@ -655,12 +675,12 @@ def audio_escena(i, e, voz, dur, base, tmp, sonidos):
     return wav
 
 
-def con_remotion(plan, base, tmp, dib, cuadros, subs, salida):
+def con_remotion(plan, base, tmp, dib, cuadros, subs, salida, fotos=None):
     esc = []
     for e, n, sb in zip(plan["escenas"], cuadros, subs):
         x = {k: e[k] for k in ("narracion", "texto", "decision", "resaltar", "tarjeta", "comando", "animacion",
                                "remotion", "lottie", "clip", "imagen") if e.get(k)}
-        x.update(frames=n, subs=[{"texto": g, "a": a, "b": b} for g, a, b in sb] if lleva_subtitulos(plan, e) else [],
+        x.update(frames=n, golpes=e.get("golpes", []), subs=[{"texto": g, "a": a, "b": b} for g, a, b in sb] if lleva_subtitulos(plan, e) else [],
                  transicion=e.get("transicion", "corte"), recorte=float(e.get("recorte_inicio", .3)),
                  encuadre=e.get("encuadre", "llenar"), movimiento=e.get("movimiento", "acercar"),
                  visual=e.get("visual") or e.get("prompt_imagen") or "")
@@ -668,7 +688,7 @@ def con_remotion(plan, base, tmp, dib, cuadros, subs, salida):
             x["ancho"], x["alto"] = Image.open(base / e["imagen"]).size
         esc.append(x)
     motor_remotion.dibujar({"W": dib.W, "H": dib.H, "fps": FPS, "pro": dib.pro, "acento": dib.acento,
-                            "fondo": dib.fondo, "escenas": esc}, base, tmp, salida)
+                            "fondo": dib.fondo, "escenas": esc}, base, tmp, salida, fotos)
 
 
 def hacer_escena(i, e, n, subs, plan, base, tmp, dib):
@@ -680,7 +700,7 @@ def hacer_escena(i, e, n, subs, plan, base, tmp, dib):
             clip, rec = base / e["clip"], float(e.get("recorte_inicio", .3))
         else:
             clip, rec = tmp / f"anim{i}.mp4", 0
-            animar(e["animacion"], base, dur, W, H, clip)
+            animar(e["animacion"], base, dur, W, H, clip, e.get("golpes", ()))
         ent += ["-ss", rec, "-i", clip]
         fil.append(f"[0:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,"
                    f"crop={W}:{H},tpad=stop_mode=clone:stop_duration={dur},setsar=1[v0]")
@@ -749,6 +769,64 @@ def con_sencillo(plan, base, tmp, dib, cuadros, subs, salida):
     ff("-f", "concat", "-i", lista, "-c", "copy", salida)
 
 
+def al_ritmo(plan, cuadros, voces, musica):
+    """Lleva los cortes al golpe de la música y le dice a cada escena cuándo suenan los suyos."""
+    try:
+        m = ritmo.medir(musica)
+    except RuntimeError as ex:
+        salir(str(ex))
+    print(f"música a {m['bpm']:.0f} golpes por minuto; los cortes van al golpe")
+    if not m["claro"]:
+        print("aviso: el golpe de esta música casi no se nota; escucha si los cortes se sienten a tiempo")
+    g = ritmo.repetir(m, duracion(musica), sum(cuadros) / FPS * 1.5 + 5)["golpes"]
+    hablan = [bool(v or e.get("narracion")) for e, v in zip(plan["escenas"], voces)]
+    nuevos, t0 = ritmo.ajustar(cuadros, FPS, g, hablan), 0
+    for e, n in zip(plan["escenas"], nuevos):
+        e["golpes"] = [round(x - t0, 3) for x in g if t0 - .02 <= x < t0 + n / FPS - .02]
+        t0 += n / FPS
+    return nuevos
+
+
+def hoja(plan, base, tmp, dib, cuadros, subs, salida):
+    """Una imagen de cada escena, ya avanzada, juntas y numeradas."""
+    esc, momentos, ini = plan["escenas"], [], 0
+    for n in cuadros:
+        momentos.append(ini + min(n - 1, int(n * .7))); ini += n
+    fotos = [tmp / f"foto{i:03}.png" for i in range(1, len(esc) + 1)]
+    hecho = False
+    if plan.get("motor", "auto") != "sencillo":
+        try:
+            con_remotion(plan, base, tmp, dib, cuadros, subs, None, list(zip(momentos, fotos))); hecho = True
+        except motor_remotion.SinRemotion as ex:
+            print(f"aviso: sin Remotion ({ex}); uso el motor sencillo")
+        except RuntimeError as ex:
+            salir(f"Remotion falló:\n{ex}")
+    if not hecho:
+        mudo = tmp / "mudo.mp4"
+        con_sencillo(plan, base, tmp, dib, cuadros, subs, mudo)
+        for m, f in zip(momentos, fotos):
+            ff("-ss", m / FPS, "-i", mudo, "-frames:v", 1, f)
+    col = min(len(esc), 3 if dib.W > dib.H else 5)
+    w = 620 if dib.W > dib.H else 360
+    h, pie, m = round(w * dib.H / dib.W), 92, 24
+    im = Image.new("RGB", (col * (w + m) + m, -(-len(esc) // col) * (h + pie + m) + m), "#F4F2EE")
+    d = ImageDraw.Draw(im)
+    fu, fp = ImageFont.truetype(dib.ruta, 24), ImageFont.truetype(dib.ruta, 19)
+    t0 = 0
+    for i, (e, n, f) in enumerate(zip(esc, cuadros, fotos)):
+        x, y = m + i % col * (w + m), m + i // col * (h + pie + m)
+        im.paste(Image.open(f).convert("RGB").resize((w, h), Image.LANCZOS), (x, y))
+        d.text((x, y + h + 10), f"{i + 1}   {t0:.1f} a {t0 + n / FPS:.1f} s", font=fu, fill="#14161C")
+        pal, dos = dib.lineas(e.get("narracion") or e.get("visual") or "", fp, w), []
+        dos = pal[:2] if len(pal) < 3 else [pal[0], pal[1].rstrip(" .,") + "..."]
+        for j, l in enumerate(dos):
+            d.text((x, y + h + 42 + j * 24), l, font=fp, fill="#5A5F6B")
+        t0 += n / FPS
+    salida.parent.mkdir(parents=True, exist_ok=True)
+    im.save(salida)
+    print(f"hoja: {salida}")
+
+
 def srt(t):
     ms = round(t * 1000)
     return f"{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}"
@@ -758,7 +836,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("plan"); ap.add_argument("-o", "--salida", default="video.mp4")
     ap.add_argument("--revisar", action="store_true"); ap.add_argument("--prompts")
-    ap.add_argument("--guion")
+    ap.add_argument("--guion"); ap.add_argument("--hoja")
     a = ap.parse_args()
     ruta = Path(a.plan).resolve(); base = ruta.parent
     try:
@@ -791,13 +869,19 @@ def main():
         tmp, sonidos = Path(td), {}
         for s in {e.get("sfx") for e in plan["escenas"]} & SFX | {plan.get("musica")} & MUSICA:
             sonidos[s] = tmp / f"{s}.wav"; sintetizar(s, sonidos[s])
-        voces = preparar_voces(plan, base, tmp)
-        comprobar_voces(plan, voces)
+        # La hoja se aprueba antes de gastar en la voz: ahí los tiempos son estimados.
+        voces = [None] * len(plan["escenas"]) if a.hoja else preparar_voces(plan, base, tmp)
+        if not a.hoja:
+            comprobar_voces(plan, voces)
         try:
             motores_extra.convertir(plan, base, dib.W, dib.H, FPS, dib.fondo, tmp)
         except (motores_extra.NoDisponible, RuntimeError) as ex:
             salir(str(ex))
         cuadros, subs = zip(*(tiempos(e, v) for e, v in zip(plan["escenas"], voces)))
+        if plan.get("al_ritmo"):
+            cuadros = al_ritmo(plan, cuadros, voces, sonidos.get(plan["musica"]) or base / plan["musica"])
+        if a.hoja:
+            return hoja(plan, base, tmp, dib, cuadros, subs, Path(a.hoja).resolve())
         durs = [n / FPS for n in cuadros]
         for i, (e, d) in enumerate(zip(plan["escenas"], durs), 1):
             util = duracion(base / e["clip"]) - float(e.get("recorte_inicio", .3)) if e.get("clip") else d

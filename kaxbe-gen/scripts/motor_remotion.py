@@ -52,7 +52,7 @@ def poner_librerias(pagina, destino):
     html = pagina.read_text(encoding="utf-8", errors="replace")
     if "gsap.min.js" in html:
         shutil.copy(preparar() / "node_modules" / "gsap" / "dist" / "gsap.min.js", destino)
-    for propia in ("gestos.js", "estilos.js"):
+    for propia in ("gestos.js", "estilos.js", "marca.js"):
         if propia in html:
             shutil.copy(ASSETS / propia, destino)
 
@@ -102,8 +102,9 @@ def copiar_escena(origen, destino):
     return texto
 
 
-def dibujar(props, base, tmp, salida):
-    """props: el plan ya calculado. Las rutas de sus escenas son relativas a base."""
+def dibujar(props, base, tmp, salida, fotos=None):
+    """props: el plan ya calculado. Las rutas de sus escenas son relativas a base.
+    Con fotos, [(cuadro, archivo.png)], solo saca esos cuadros."""
     motor = preparar()
     # Copia de trabajo: así dos videos a la vez no se pisan.
     obra, pub = tmp / "obra", tmp / "obra" / "public"
@@ -148,7 +149,7 @@ def dibujar(props, base, tmp, salida):
     if importes:
         (obra / "src" / "propias.ts").write_text(
             'import type { ComponentType } from "react";\n' + "\n".join(importes)
-            + "\n\nexport const propias: Record<string, ComponentType<{ dur: number }>> = {\n" + "\n".join(tabla) + "\n};\n",
+            + "\n\nexport const propias: Record<string, ComponentType<{ dur: number; golpes: number[] }>> = {\n" + "\n".join(tabla) + "\n};\n",
             encoding="utf-8")
     # El 3D necesita WebGL; sin tarjeta gráfica, ANGLE lo resuelve por software.
     con_3d = "@remotion/three" in codigo or "/mundo3d" in codigo
@@ -156,9 +157,18 @@ def dibujar(props, base, tmp, salida):
     # Sin tarjeta gráfica, el mundo 3D tarda de 1 a 2 segundos por cuadro.
     limite = 3000 + (4 * sum(e["frames"] for e in props["escenas"]) if con_3d else 0)
     (obra / "props.json").write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
-    ok, sal = correr(["npx", "remotion", "render", "src/index.ts", "Video", str(salida), "--props=props.json",
-                      "--muted", "--codec=h264", "--crf=16", "--image-format=jpeg", "--jpeg-quality=92",
-                      "--log=error", *gl, *navegador(motor)], obra, limite)
+    nav = navegador(motor)
+    if fotos:
+        ok, sal = correr(["npx", "remotion", "bundle", "src/index.ts", "--out-dir=armado", "--log=error"], obra, 600)
+        for cuadro, foto in fotos if ok else []:
+            ok, sal = correr(["npx", "remotion", "still", "armado", "Video", str(foto), f"--frame={cuadro}",
+                              "--props=props.json", "--log=error", *gl, *nav], obra, 600)
+            if not ok:
+                break
+    else:
+        ok, sal = correr(["npx", "remotion", "render", "src/index.ts", "Video", str(salida), "--props=props.json",
+                          "--muted", "--codec=h264", "--crf=16", "--image-format=jpeg", "--jpeg-quality=92",
+                          "--log=error", *gl, *nav], obra, limite)
     if not ok:
         err = re.sub(r"\x1b\[[0-9;]*m", "", sal)
         raise RuntimeError(err[-1500:])

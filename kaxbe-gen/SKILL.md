@@ -1,6 +1,6 @@
 ---
 name: kaxbe-gen
-description: Crea videos con guion, personaje, voz, animación, subtítulos y música, y entrega el MP4. Úsala siempre que pidan un video, reel, short o TikTok, una historia animada, ráfagas de historias absurdas, una serie por partes donde el público elige A o B, historias de un tema (terror, historia, ¿qué pasaría si?), un anuncio o comercial de un producto, negocio o promoción, un personaje para videos, animación 3D, ganchos o prompts para Kling, Veo o Runway. Úsala también para convertir un manual, PDF o documentación de un sistema en videos didácticos o tutoriales, aunque solo pidan "explicar el sistema en videos". No es para editar grabaciones largas ni para hacer presentaciones.
+description: Crea videos con guion, personaje, voz, animación, subtítulos y música, y entrega el MP4. Úsala siempre que pidan un video, reel, short o TikTok, una historia animada, ráfagas de historias absurdas, una serie por partes donde el público elige A o B, historias de un tema (terror, historia, ¿qué pasaría si?), un anuncio o comercial de un producto, negocio o promoción, la presentación de una marca o la animación de un logotipo, un personaje para videos, animación 3D, ganchos o prompts para Kling, Veo o Runway. Úsala también para convertir un manual, PDF o documentación de un sistema en videos didácticos o tutoriales, aunque solo pidan "explicar el sistema en videos". No es para editar grabaciones largas ni para hacer diapositivas.
 ---
 
 # kaxbe-gen
@@ -12,7 +12,7 @@ Generador de videos de Kaxbe. Convierte una idea o un manual en videos terminado
 Quien usa esta skill puede no saber qué hace falta para un video. Pregúntalo tú, **una sola vez y en un solo mensaje**, con opciones para responder rápido ("1 vertical, 2 un minuto, 3 no tengo"). Si hay una herramienta para preguntar con botones, úsala.
 
 - Salta lo que ya dijo o lo que esté en `perfil.md`.
-- Máximo cinco preguntas (siete en un anuncio), cada una con una opción recomendada.
+- Máximo cinco preguntas (siete en un anuncio o una marca), cada una con una opción recomendada.
 - Si responde "tú decide" o pide una sorpresa, usa lo recomendado, dilo en una línea y sigue.
 
 **Siempre**
@@ -42,7 +42,9 @@ Pregunta por el resultado, nunca por el nombre de la herramienta. `references/an
 
 **Si es un anuncio**, suma las de `references/anuncio.md`: qué ofrece, para quién, qué debe hacer quien lo vea y con qué material cuentas. Une la del material con la 3.
 
-En un anuncio no supongas precio, vigencia ni contacto, aunque diga "tú decide": son datos suyos. No preguntes por voz, música, colores ni cantidad de escenas: elige y enséñalo.
+**Si es la presentación de una marca**, suma las de `references/marca.md`: qué hace y para quién, qué problemas resuelve, con qué dato cierra, y su logotipo en SVG, colores y capturas.
+
+En un anuncio o una marca no supongas precio, vigencia ni contacto, aunque diga "tú decide": son datos suyos. No preguntes por voz, música, colores ni cantidad de escenas: elige y enséñalo.
 
 ### Ejemplos y respuestas guardadas
 
@@ -56,6 +58,7 @@ Guarda en `videos/perfil.md` lo estable: dónde publica, voz, colores, estilo y 
 - "Dame cinco ráfagas absurdas con el mismo personaje."
 - "Este es el manual del sistema de ventas; propón los videos."
 - "Haz un anuncio de 20 segundos de mi cafetería, con el vaso girando en 3D."
+- "Haz la presentación de mi marca; aquí está mi logotipo."
 - "Ganó la A, haz la parte 2."
 
 ## 1. Elige el formato
@@ -67,10 +70,11 @@ Guarda en `videos/perfil.md` lo estable: dónde publica, voz, colores, estilo y 
 | Historias de un tema: terror, historia, ciencia, reflexión | `tema` | `references/tema.md` |
 | Explicar un sistema, un manual o un proceso | `didactico` | `references/didactico.md` |
 | Vender o dar a conocer un producto, negocio o promoción | `anuncio` | `references/anuncio.md` |
+| Presentar una marca, estrenar o animar un logotipo, video de portafolio | `marca` | `references/marca.md` |
 
 Lee solo el archivo del formato elegido. Para los tres primeros, que son historias, lee también `references/personaje.md` y **antes que nada `references/historias.md`**: tiene las carpetas de la serie y los pasos del guion. Las creas y las lees tú; `scripts/serie.py estado` te dice qué paso sigue. Si el pedido no aclara el formato, elige el más probable y dilo en una línea.
 
-Los tres primeros buscan entretener y retener. El didáctico busca que alguien pueda hacer algo después de verlo: ahí no uses ganchos exagerados, subtítulos de colores ni música. El anuncio busca una sola acción y no afirma nada que la persona no haya confirmado.
+Los tres primeros buscan entretener y retener. El didáctico busca que alguien pueda hacer algo después de verlo: ahí no uses ganchos exagerados, subtítulos de colores ni música. El anuncio busca una sola acción y no afirma nada que la persona no haya confirmado. La presentación de marca busca que la recuerden: el logotipo se construye y los cortes van con la música.
 
 ## 2. Escribe el guion y enséñalo
 
@@ -84,6 +88,7 @@ La duración la decide la historia o la tarea, no una cifra fija. Si la persona 
 | Historia por partes o de un tema | 25 a 50 s; de 1 a 3 min o más si la historia lo pide |
 | Didáctico | 60 a 180 s por tarea; divide lo que pase de 6 min |
 | Anuncio | 15 a 30 s |
+| Marca | 30 a 45 s |
 
 Pon la meta en `duracion_objetivo`. Calcula las palabras así: (segundos menos pausas y escenas sin voz) × 2.5. `--revisar` avisa cuántas sobran o faltan, así que ajusta el guion antes de dibujar. En una historia larga, repite el bloque de desarrollo con un giro cada 20 a 30 s, para que siempre haya una pregunta abierta. Esta es la estructura para unos 30 a 50 s:
 
@@ -100,7 +105,7 @@ Revisa el guion leyéndolo en voz alta: frases de menos de 14 palabras, verbos c
 
 Enseña también al personaje con una imagen fija antes de animarlo: cambiarlo después obliga a rehacer todo.
 
-Si la persona pidió el video terminado, elige tú el personaje y el guion, enséñalos y sigue sin esperar. Si es una serie, un manual, un anuncio o hay clips de pago, espera su visto bueno.
+Si la persona pidió el video terminado, elige tú el personaje y el guion, enséñalos y sigue sin esperar. Si es una serie, un manual, un anuncio, una marca o hay clips de pago, espera su visto bueno.
 
 ## 3. Haz las escenas
 
@@ -148,7 +153,8 @@ En una historia, `plan.json` va en la carpeta de su parte (`videos/foco/parte-1/
 |---|---|
 | `formato` | `vertical` (redes), `horizontal` (YouTube, capacitación) o `cuadrado` |
 | `duracion_objetivo` | Segundos que debe durar; avisa si el guion se desvía |
-| `musica`, `volumen_musica` | `tension`, `juguetona` o un archivo. Baja sola cuando hay voz |
+| `musica`, `volumen_musica` | `tension`, `juguetona`, `pulso` o un archivo. Baja sola cuando hay voz |
+| `al_ritmo` | `true` lleva cada corte al golpe de la música. Sirve en marcas y anuncios sin mucha voz |
 | `subtitulos` | Activos en entretenimiento, apagados en didáctico. El .srt sale siempre |
 | `narracion`, `texto` | Lo que se oye y el rótulo en pantalla |
 | `sfx`, `volumen_sfx` | `golpe`, `pop`, `whoosh`, `latido` o un archivo |
@@ -177,6 +183,8 @@ python scripts/render.py videos/foco/parte-1/plan.json -o videos/foco/parte-1/vi
 - **Si no se puede instalar**, usa solo el motor sencillo y lo avisa. Entrega igual y dilo en una línea. Las escenas `animacion` necesitan de todos modos Node y un navegador (con Playwright en ese motor), y las `remotion` y `lottie` no salen. Si faltan, el script se detiene y dice qué instalar.
 - **Manim y HyperFrames** también se instalan solos, solo si el plan los usa. Si a Manim le falta algo del sistema, el script dice qué comando correr. Si no se puede, haz el diagrama en HTML y avísalo en una línea.
 - **Licencia**: Remotion es gratis para personas y empresas de hasta 3 empleados. Si la persona dice que su empresa es más grande, avísale antes de usarlo para trabajo.
+
+`--hoja hoja.png` junta una imagen de cada escena, sin gastar voz ni generar el video. Úsala para que la persona apruebe cómo se ve cuando el video es largo, lleva 3D o es de una marca.
 
 `--prompts prompts.md` exporta los prompts y `--guion guion.txt` la narración para copiar en AI Studio.
 

@@ -15,9 +15,9 @@ const Pagina = ({ e, plan }: P) => {
   const { delayRender, continueRender, cancelRender } = useDelayRender();
   const [espera] = useState(() => delayRender(`Cargando ${e.animacion}`));
   const dibujar = useCallback(() => {
-    const w = ref.current?.contentWindow as (Window & { dibujar?: (t: number, d: number) => void }) | null | undefined;
+    const w = ref.current?.contentWindow as (Window & { dibujar?: (t: number, d: number, golpes: number[]) => void }) | null | undefined;
     if (!w?.dibujar) throw new Error(`${e.animacion} no define window.dibujar(t, dur)`);
-    w.dibujar(frame / plan.fps, e.frames / plan.fps);
+    w.dibujar(frame / plan.fps, e.frames / plan.fps, e.golpes);
   }, [frame, e, plan.fps]);
   useLayoutEffect(() => {
     if (lista) dibujar();
@@ -198,7 +198,7 @@ export const Visual = (p: P) => {
   if (e.remotion) {
     const C = propias[e.remotion];
     if (!C) throw new Error(`No existe el componente ${e.remotion}`);
-    return <C dur={e.frames / plan.fps} />;
+    return <C dur={e.frames / plan.fps} golpes={e.golpes} />;
   }
   if (e.lottie) return <DibujoLottie {...p} />;
   if (e.clip)

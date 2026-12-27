@@ -17,6 +17,7 @@ You don't need to edit or install video software. You write in the chat and the 
 | **A story on a topic** | "Tell me in one minute what would happen if the Moon disappeared." |
 | **Videos about a system** | "Here is the sales system manual; propose the videos." |
 | **Ads** | "Make a 20-second ad for my coffee shop, with the cup spinning in 3D." |
+| **Brand presentation** | "Make a presentation video for my brand; here is my logo." |
 | **A specific style** | "Make a legend in ink wash", "Put it in a 3D world" or "Explain how rain works on a chalkboard." |
 
 ## Start from scratch
@@ -60,7 +61,7 @@ They come together in one message, and "you decide" is a valid answer:
 - How long should it be? It can be as long as the story needs.
 - Do you have a folder with examples, characters or logos?
 - How should it look and move? Animated drawing, a character in a 3D world, handmade (ink, watercolor, manga, shadow puppets, cut paper, chalkboard or notebook), 3D object, moving letters, diagrams, map or realistic; and the mood: playful, energetic, elegant or serious.
-- Whatever is missing for that video: whether you have a character, who the tutorial is for or, in an ad, what you offer, who it is for and what viewers should do.
+- Whatever is missing for that video: whether you have a character, who the tutorial is for or, in an ad, what you offer, who it is for and what viewers should do. For a brand, what [Present your brand](#present-your-brand) lists.
 
 ### 5. Approve the script
 
@@ -73,6 +74,29 @@ You receive the video and its subtitles. Publish it, wait for the votes and come
 > A won, make part 2.
 
 The skill reads its folder again and continues with the same character and the same facts. In claude.ai, if you open a new chat, first upload the story `.zip` it gave you; in Claude Code the folder stays on your computer.
+
+## Present your brand
+
+A 30 to 45 second video where your logo is drawn with lines and guides, followed by your name, your colors and what you do. Scenes change on the beat of the music.
+
+<p align="center"><img src="docs/img/marca.jpg" alt="The Kaxbe Gen logo: guides first, then the outline, the fill and finally the name" width="100%"></p>
+
+**1. Put this in a folder:**
+
+- Your logo as an SVG. If you don't have it, ask whoever designed it; a photo or PNG only works if the drawing is simple.
+- Your color codes and your font file, if you have them.
+- Screenshots of your system with test data, or photos of your product.
+- A song you have permission to use. If you don't have one, the skill includes one.
+
+**2. Write:**
+
+> Use kaxbe-gen. Make a presentation video for my brand. It is called ___, it does ___ for ___ and solves ___. End with ___. Here are my logo and my material.
+
+**3. Approve the script.** Check that the name, the facts and the sentences are right.
+
+**4. Approve the scene sheet.** It is a single image with one picture of each scene. Ask for changes here, before the video is made.
+
+**5. Get the video.** Watch it with sound. If you don't like something, say the scene number: "in scene 4, change the sentence".
 
 ## Google's Puck voice
 
@@ -118,7 +142,7 @@ kaxbe-gen/              repository
 │   ├── references/     one guide per topic; only the needed one is opened
 │   │   └── skills/     GSAP, LottieFiles, Three.js and Manim guides, with their licenses
 │   ├── scripts/        create folders, read manuals and build the video
-│   └── assets/         Remotion template, 3D world, styles and gestures
+│   └── assets/         Remotion template, 3D world, styles, brand and gestures
 └── docs/img/           images for this page
 ```
 

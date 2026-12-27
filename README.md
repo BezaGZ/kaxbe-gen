@@ -17,6 +17,7 @@ No tienes que saber editar ni instalar programas de video. Tú escribes en el ch
 | **Historia de un tema** | "Cuéntame en un minuto qué pasaría si la Luna desapareciera." |
 | **Videos de un sistema** | "Este es el manual del sistema de ventas; propón los videos." |
 | **Anuncios** | "Haz un anuncio de 20 segundos de mi cafetería, con el vaso girando en 3D." |
+| **Presentación de marca** | "Haz la presentación de mi marca; aquí está mi logotipo." |
 | **Un estilo en especial** | "Hazme una leyenda en tinta china", "Ponla en un mundo 3D" o "Explica cómo llueve en una pizarra con tiza." |
 
 ## Empieza desde cero
@@ -60,7 +61,7 @@ Llegan juntas, en un solo mensaje, y puedes responder "tú decide":
 - ¿Cuánto debe durar? Puede ser lo que la historia necesite.
 - ¿Tienes una carpeta con ejemplos, personajes o logotipos?
 - ¿Cómo quieres que se vea y se mueva? Dibujo animado, personaje en un mundo 3D, hecho a mano (tinta, acuarela, manga, sombras, papel recortado, pizarra o libreta), objeto en 3D, letras en movimiento, diagramas, mapa o realista; y con qué ánimo: juguetón, enérgico, elegante o serio.
-- Lo que falte según el caso: si ya tienes personaje, quién verá el tutorial o, en un anuncio, qué ofreces, para quién y qué debe hacer quien lo vea.
+- Lo que falte según el caso: si ya tienes personaje, quién verá el tutorial o, en un anuncio, qué ofreces, para quién y qué debe hacer quien lo vea. Para una marca, lo que dice [Presenta tu marca](#presenta-tu-marca).
 
 ### 5. Aprueba el guion
 
@@ -73,6 +74,29 @@ Te entrega el video y sus subtítulos. Publica, espera los votos y vuelve con:
 > Ganó la A, haz la parte 2.
 
 La skill relee su carpeta y continúa con el mismo personaje y los mismos hechos. En claude.ai, si abres un chat nuevo, sube antes el `.zip` de la historia que te entregó; en Claude Code la carpeta sigue en tu equipo.
+
+## Presenta tu marca
+
+Un video de 30 a 45 segundos en el que tu logotipo se dibuja con líneas y guías, y luego salen tu nombre, tus colores y lo que haces. Las escenas cambian con el golpe de la música.
+
+<p align="center"><img src="docs/img/marca.jpg" alt="El logotipo de Kaxbe Gen: primero las guías, luego el trazo, el relleno y al final el nombre" width="100%"></p>
+
+**1. Junta esto en una carpeta:**
+
+- Tu logotipo en SVG. Si no lo tienes, pídeselo a quien lo diseñó; una foto o un PNG solo sirve si el dibujo es sencillo.
+- Los códigos de tus colores y el archivo de tu letra, si los tienes.
+- Capturas de tu sistema con datos de prueba, o fotos de tu producto.
+- Una canción que tengas permiso de usar. Si no tienes, la skill trae una.
+
+**2. Escribe:**
+
+> Usa kaxbe-gen. Haz la presentación de mi marca. Se llama ___, hace ___ para ___ y resuelve ___. Al final pon ___. Aquí está mi logotipo y mi material.
+
+**3. Aprueba el guion.** Revisa que el nombre, los datos y las frases estén bien.
+
+**4. Aprueba la hoja de escenas.** Es una sola imagen con una foto de cada escena. Pide aquí los cambios, antes de que se haga el video.
+
+**5. Recibe el video.** Míralo con sonido. Si algo no te gusta, di el número de la escena: "en la 4, cambia la frase".
 
 ## La voz Puck de Google
 
@@ -118,7 +142,7 @@ kaxbe-gen/              repositorio
 │   ├── references/     una guía por tema; se abre solo la necesaria
 │   │   └── skills/     guías de GSAP, LottieFiles, Three.js y Manim, con su licencia
 │   ├── scripts/        crean carpetas, leen manuales y arman el video
-│   └── assets/         plantilla de Remotion, mundo 3D, estilos y gestos
+│   └── assets/         plantilla de Remotion, mundo 3D, estilos, marca y gestos
 └── docs/img/           imágenes de esta página
 ```
 

@@ -4,7 +4,7 @@
 
 Un solo archivo HTML contiene al personaje y todas las escenas; `archivo.html#3` pide la escena 3.
 
-La página define `window.dibujar(t, dur)`, que pinta el instante `t` en segundos. El script la llama cuadro por cuadro, así que todo debe depender de `t`: nada de `setTimeout`, animaciones CSS ni `Math.random()`.
+La página define `window.dibujar(t, dur)`, que pinta el instante `t` en segundos. Con `al_ritmo` en el plan recibe además `golpes`, los segundos en que suena la música. El script la llama cuadro por cuadro, así que todo debe depender de `t`: nada de `setTimeout`, animaciones CSS ni `Math.random()`.
 
 ```html
 <!doctype html><meta charset="utf-8">

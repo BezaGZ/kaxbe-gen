@@ -1,6 +1,7 @@
 export type Sub = { texto: string; a: number; b: number };
 export type Escena = {
   frames: number;
+  golpes: number[]; // segundos, dentro de la escena, en que suena cada golpe
   narracion?: string;
   texto?: string;
   subs: Sub[];
