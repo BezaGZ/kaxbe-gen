@@ -19,6 +19,7 @@ You don't need to edit or install video software. You write in the chat and the 
 | **Ads** | "Make a 20-second ad for my coffee shop, with the cup spinning in 3D." |
 | **Brand presentation** | "Make a presentation video for my brand; here is my logo." |
 | **A story with 3D puppets** | "Use 3D puppets to tell the story of the day the internet went out." |
+| **Bring your characters back** | "Use Chepe and Toño in a new story." |
 | **A specific style** | "Make a legend in ink wash", "Put it in a 3D world" or "Explain how rain works on a chalkboard." |
 
 ## Start from scratch
@@ -115,6 +116,17 @@ Full characters that talk, run, get scared, cry and hug, with a golden title and
 
 **4. Wait for the video.** On claude.ai, a 30-second video takes about 15 minutes.
 
+## Bring your characters back
+
+When you approve a character, the skill saves it with its name, its look and its personality. To see it again, exactly the same, in any video, just name it:
+
+> Use kaxbe-gen. Make a new story with Chepe and Toño: they go to their first job interview.
+
+- **To see who is there:** "Which characters do I have saved?"
+- **To change one:** "Give Chepe glasses". Finished videos don't change and the previous version is kept.
+- **On claude.ai:** every chat starts empty. Keep the `personajes.zip` it gives you and upload it in the new chat.
+- **In Claude Code:** they stay in `videos/personajes/`, on your computer.
+
 ## Google's Puck voice
 
 The skill uses **Puck**. There are two ways to get it:
@@ -155,6 +167,8 @@ On your own computer, Manim and HyperFrames need something extra, only if you us
 ```text
 kaxbe-gen/              repository
 ├── kaxbe-gen.skill     what you upload to Claude
+├── empaquetar.sh       checks the skill and builds the file above
+├── LICENSE             permission to use it (MIT)
 ├── kaxbe-gen/          the skill itself
 │   ├── SKILL.md        main instructions
 │   ├── references/     one guide per topic; only the needed one is opened
@@ -167,6 +181,7 @@ kaxbe-gen/              repository
 When you start a story, the skill creates and reads these folders for you:
 
 ```text
+videos/personajes/      the ones you can bring back in any video
 videos/foco/
 ├── ejemplos/           put what you like here
 ├── personaje/          character sheet and drawing
@@ -186,6 +201,8 @@ videos/foco/
 **Does it cost anything?** Animations don't use video credits. GSAP, Three.js, Manim and HyperFrames are free. Remotion is free for individuals and companies of up to 3 employees; larger ones need [its license](https://www.remotion.dev/docs/license). Realistic clips from Kling, Veo or Runway are paid separately and optional.
 
 **How do I update it?** Download the new file, delete the previous version in Claude and upload the new one.
+
+**Can I use it and change it?** Yes, under the [MIT license](LICENSE): use it, modify it and share it, keeping the Kaxbe notice. Parts by other authors have their own license, listed in [ORIGEN.md](kaxbe-gen/references/skills/ORIGEN.md).
 
 **Can I publish these videos?** Yes, but YouTube and TikTok sometimes require you to say that AI was used. The skill tells you what to mark.
 

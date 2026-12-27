@@ -11,7 +11,7 @@ Si la persona trae un video de otro creador como ejemplo, toma el ritmo y el tip
 ```tsx
 import { Cama, Cuarto, Muneco, type MunecoProps, Mundo } from "../mundo3d";
 
-// Define a cada personaje una vez y úsalo en todas las escenas: así sale siempre igual.
+// Define a cada personaje una vez. Si ya está guardado: import { Chepe } from "../personajes" (mis-personajes.md)
 const Chepe = (p: Omit<MunecoProps, "ropa">) => <Muneco piel="#dc9a68" pelo="tupe" bigote semilla={1} ropa={{ tipo: "pijama", color: "#3f86dd" }} {...p} />;
 
 export const Susto = ({ dur }: { dur: number }) => (

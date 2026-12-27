@@ -1,5 +1,5 @@
 // Adaptado de mromidev/claude-animated-shorts (commit e3b817b), MIT, Copyright (c) 2026 Mr omi. Ver LICENCIA.
-// Ink outlines for the 3D world, matched to the reference measurements (references/reports/outlines.md recipe,
+// Ink outlines for the 3D world, matched to the reference measurements (outlines.md recipe of the original repo, not included here,
 // post-agent changes: widths scale with the output height (pxScale = height / 1920, so 5.1 px at 1080x1920 is
 // 6.8 px at 1440x2560), RMAX 9 for headroom at 1440, fog-tinted ink (scene.fog, x0.3), `noInkFallback` below.
 // Round 2: widths x1.5 (5.1 -> 3.3 px from 6 to 90 m), pure near-black #030303, far opacity 0.95, depth jumps from 1 %.

@@ -6,6 +6,8 @@ Lo usa render.py. También sirve suelto:
 import hashlib, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
+import personajes
+
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 PLANTILLA = ASSETS / "remotion"
 
@@ -92,7 +94,7 @@ def copiar_escena(origen, destino):
         t = a.read_text(encoding="utf-8")
         texto += t
         for ref in re.findall(r"""(?:from|import)\s*\(?\s*["'](\.[^"']*)["']""", t):
-            if re.fullmatch(r"(\.\./)+mundo3d", ref):
+            if re.fullmatch(r"(\.\./)+(mundo3d|personajes)", ref):
                 continue
             b = (a.parent / ref).resolve()
             hay = next((c for c in (b, *(b.with_name(b.name + x) for x in (".ts", ".tsx", ".js", ".jsx"))) if c.is_file()), None)
@@ -146,13 +148,21 @@ def dibujar(props, base, tmp, salida, fotos=None):
             if linea not in importes:
                 importes.append(linea); tabla.append(f'  "{alias}": {alias},')
             e["remotion"] = alias
+    if re.search(r"""["'](\.\./)+personajes["']""", codigo):
+        bib = personajes.biblioteca(base)
+        fuente, hay = personajes.modulo(bib)
+        pide = {n.split(" as ")[0].strip() for g in re.findall(r"""import\s*\{([^}]*)\}\s*from\s*["'](?:\.\./)+personajes["']""", codigo)
+                for n in g.split(",") if n.strip()}
+        if pide - set(hay):
+            raise RuntimeError(f"no está guardado: {', '.join(sorted(pide - set(hay)))}. En {bib or 'videos/personajes'} hay: {', '.join(hay) or 'ninguno'}")
+        (obra / "src" / "personajes.tsx").write_text(fuente, encoding="utf-8")
     if importes:
         (obra / "src" / "propias.ts").write_text(
             'import type { ComponentType } from "react";\n' + "\n".join(importes)
             + "\n\nexport const propias: Record<string, ComponentType<{ dur: number; golpes: number[] }>> = {\n" + "\n".join(tabla) + "\n};\n",
             encoding="utf-8")
     # El 3D necesita WebGL; sin tarjeta gráfica, ANGLE lo resuelve por software.
-    con_3d = "@remotion/three" in codigo or "/mundo3d" in codigo
+    con_3d = "@remotion/three" in codigo or "/mundo3d" in codigo or "/personajes" in codigo
     gl = ["--gl=angle" if sys.platform in ("darwin", "win32") else "--gl=swangle"] if con_3d else []
     # Sin tarjeta gráfica, el mundo 3D tarda de 1 a 2 segundos por cuadro.
     limite = 3000 + (4 * sum(e["frames"] for e in props["escenas"]) if con_3d else 0)

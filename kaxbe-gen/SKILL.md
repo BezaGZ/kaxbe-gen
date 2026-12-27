@@ -35,7 +35,7 @@ Quien usa esta skill puede no saber qué hace falta para un video. Pregúntalo t
 Pregunta por el resultado, nunca por el nombre de la herramienta. `references/animacion.md` dice con qué se hace cada estilo.
 
 **Si es una historia**, suma una sola, la que más falte:
-- ¿Ya tienes idea y personaje, o te propongo tres?
+- ¿Ya tienes idea y personaje, o te propongo tres? Si hay personajes guardados, ofrécelos por su nombre
 - En una serie: ¿empezamos una o seguimos otra? Si sigue, ¿ganó A o B?
 
 **Si es un manual**, suma una sola:
@@ -62,6 +62,7 @@ Guarda en `videos/perfil.md` lo estable: dónde publica, voz, colores, estilo y 
 - "Haz un anuncio de 20 segundos de mi cafetería, con el vaso girando en 3D."
 - "Haz la presentación de mi marca; aquí está mi logotipo."
 - "Ganó la A, haz la parte 2."
+- "Usa a Chepe y a Toño en una historia nueva."
 
 ## 1. Elige el formato
 
@@ -74,7 +75,7 @@ Guarda en `videos/perfil.md` lo estable: dónde publica, voz, colores, estilo y 
 | Vender o dar a conocer un producto, negocio o promoción | `anuncio` | `references/anuncio.md` |
 | Presentar una marca, estrenar o animar un logotipo, video de portafolio | `marca` | `references/marca.md` |
 
-Lee solo el archivo del formato elegido. Para los tres primeros, que son historias, lee también `references/personaje.md` y **antes que nada `references/historias.md`**: tiene las carpetas de la serie y los pasos del guion. Las creas y las lees tú; `scripts/serie.py estado` te dice qué paso sigue. Si el pedido no aclara el formato, elige el más probable y dilo en una línea.
+Lee solo el archivo del formato elegido. Para los tres primeros, que son historias, lee también `references/personaje.md` y **antes que nada `references/historias.md`**: tiene las carpetas de la serie y los pasos del guion. Si el video lleva personajes, de cualquier formato, lee `references/mis-personajes.md`: ahí se guardan con su nombre para repetirlos en otros videos. Las creas y las lees tú; `scripts/serie.py estado` te dice qué paso sigue. Si el pedido no aclara el formato, elige el más probable y dilo en una línea.
 
 Los tres primeros buscan entretener y retener. El didáctico busca que alguien pueda hacer algo después de verlo: ahí no uses ganchos exagerados, subtítulos de colores ni música. El anuncio busca una sola acción y no afirma nada que la persona no haya confirmado. La presentación de marca busca que la recuerden: el logotipo se construye y los cortes van con la música.
 
@@ -131,7 +132,15 @@ La voz por defecto es **Puck**, de Google Gemini. Lee `references/voz.md`: expli
 
 ## 5. Arma el plan y genera
 
-En una historia, `plan.json` va en la carpeta de su parte (`videos/foco/parte-1/`). En un didáctico, crea una carpeta por lección. Las rutas son relativas a esa carpeta.
+Todo lo de la persona va en `videos/`, y `plan.json` junto a su video. Las rutas del plan son relativas a esa carpeta.
+
+| Qué | Dónde |
+|---|---|
+| Historia | `videos/<serie>/parte-1/` (`rafaga-1`, `episodio-1`) |
+| Anuncio | `videos/anuncios/<marca>-<oferta>/` |
+| Marca | `videos/marcas/<marca>/` |
+| Didáctico | `videos/didacticos/<sistema>/leccion-1/`, y lo leído del manual en `trabajo/` |
+| Personajes que se repiten | `videos/personajes/<nombre>/` |
 
 ```json
 {

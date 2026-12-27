@@ -7,4 +7,6 @@ voces/
 *.onnx
 *.onnx.json
 /videos/
-/manuales/
+/trabajo/
+/personajes/
+personajes.zip

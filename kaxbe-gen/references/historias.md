@@ -5,6 +5,7 @@ Tú creas las carpetas y las lees; la persona no arma nada. Lo único que ella p
 ```
 videos/
   perfil.md             lo estable: dónde publica, voz, colores
+  personajes/           los que se repiten en otros videos (mis-personajes.md)
   foco/                 una carpeta por serie
     ejemplos/           lo que le gusta (opcional)
       referencias.md    lo que aprendiste de cada archivo

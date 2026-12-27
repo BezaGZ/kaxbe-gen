@@ -12,6 +12,7 @@ import argparse, re, sys, unicodedata
 from pathlib import Path
 
 PIEZA = {"partes": "parte", "rafaga": "rafaga", "tema": "episodio"}
+RESERVADAS = {"personajes", "anuncios", "marcas", "didacticos"}  # carpetas de videos/ que no son series
 # Una línea "Campo: valor" sin valor cuenta como pendiente.
 FICHA = """# Ficha del personaje
 
@@ -110,6 +111,8 @@ def crear_pieza(raiz, pre, n):
 def cmd_crear(a):
     limpio = unicodedata.normalize("NFKD", a.nombre).encode("ascii", "ignore").decode().lower()
     raiz = Path(a.en) / (re.sub(r"[^a-z0-9]+", "-", limpio).strip("-") or "mi-serie")
+    if raiz.name in RESERVADAS:
+        salir(f"'{raiz.name}' es una carpeta reservada; ponle otro nombre a la serie")
     if (raiz / "serie.md").exists():
         salir(f"la serie ya existe en {raiz}. Mira cómo va con: serie.py estado {raiz}")
     (raiz / "ejemplos").mkdir(parents=True, exist_ok=True)

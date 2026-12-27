@@ -19,7 +19,7 @@ Define primero el final y el secreto. Después escribe las partes. Una serie de 
 - **Se entiende sin haber visto otras partes.**
 - **El resultado se nota.** Si A y B dan lo mismo, la gente deja de votar.
 
-## Estructura de cada parte (25 a 45 s)
+## Estructura de cada parte (25 a 50 s)
 
 1. Gancho propio. De la parte 2 en adelante: "Ustedes eligieron apagar el farol." No resumas más de una frase.
 2. Consecuencia inmediata de lo elegido.

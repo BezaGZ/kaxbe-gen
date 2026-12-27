@@ -64,7 +64,7 @@ const E_CR: [number, number, number] = [1.5748, -0.46813, 0.0];
 export const tintRGB = (cb: number, cr: number) =>
   new Vector3(cb * E_CB[0] + cr * E_CR[0], cb * E_CB[1] + cr * E_CR[1], cb * E_CB[2] + cr * E_CR[2]);
 
-/** Fritsch-Carlson monotone tangents for the 7 fixed knots (same as scripts/grade.py `tangents`) */
+/** Fritsch-Carlson monotone tangents for the 7 fixed knots (same as `tangents` in the original repo's grade.py, not included here) */
 export const KX = [0, 0.1, 0.25, 0.5, 0.75, 0.9, 1];
 export function monoTangents(ky: number[]): number[] {
   const n = KX.length, h: number[] = [], d: number[] = [], m = new Array(n).fill(0);

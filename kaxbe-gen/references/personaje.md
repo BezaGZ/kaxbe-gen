@@ -28,7 +28,7 @@ Evita parecidos con personajes de marcas, con personas reales y con menores.
 
 ## 3. Guarda la ficha
 
-En `personaje/ficha.md`, dentro de la carpeta de la serie.
+En `personaje/ficha.md`, dentro de la carpeta de la serie. Cuando la persona lo apruebe, guárdalo también en la biblioteca (`mis-personajes.md`) para que pueda salir en otros videos.
 
 `scripts/serie.py crear` deja la plantilla lista. Llena todos los campos y pon `Aprobado: sí` cuando la persona lo acepte.
 
