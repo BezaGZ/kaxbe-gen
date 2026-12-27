@@ -134,6 +134,14 @@ Full characters that talk, run, get scared, cry and hug, with a golden title and
 
 <p align="center"><img src="docs/img/munecos.jpg" alt="Eight 3D puppets: one waves, one is scared, one cries, one runs and one celebrates" width="100%"></p>
 
+There are animals too: dog, cat, duck, hen and frog, as small as a pet or as big as a town.
+
+<p align="center"><img src="docs/img/animales.jpg" alt="A hen, a dog, a cat, a duck and a frog in 3D in front of three houses" width="100%"></p>
+
+You describe the place. Here are some examples:
+
+<p align="center"><img src="docs/img/mundos-en.jpg" alt="Six 3D places: a town on top of a dog, a park at sunset, a room at night, a horror patio, a street drawn in ink and a neighborhood with animals" width="100%"></p>
+
 **1. Write:**
 
 > Use kaxbe-gen. Make a funny story with 3D puppets, vertical, 30 seconds long. It is about ___. The characters are ___ and ___.

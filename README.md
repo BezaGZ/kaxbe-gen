@@ -134,6 +134,14 @@ Personajes completos que hablan, corren, se asustan, lloran y se abrazan, con t�
 
 <p align="center"><img src="docs/img/munecos.jpg" alt="Ocho muñecos en 3D: uno saluda, otro se asusta, otro llora, otro corre y otro celebra" width="100%"></p>
 
+También hay animales: perro, gato, pato, gallina y rana, del tamaño de una mascota o de un pueblo entero.
+
+<p align="center"><img src="docs/img/animales.jpg" alt="Una gallina, un perro, un gato, un pato y una rana en 3D frente a tres casas" width="100%"></p>
+
+El lugar lo describes tú. Estos son algunos ejemplos:
+
+<p align="center"><img src="docs/img/mundos-es.jpg" alt="Seis lugares en 3D: un pueblo encima de un perro, un parque al atardecer, un cuarto de noche, un patio de terror, una calle dibujada a tinta y un barrio con animales" width="100%"></p>
+
 **1. Escribe:**
 
 > Usa kaxbe-gen. Hazme una historia de humor con muñecos en 3D, vertical, de 30 segundos. Trata de ___. Los personajes son ___ y ___.
